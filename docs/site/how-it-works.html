@@ -278,7 +278,7 @@
   <h2>Questions</h2>
   <details><summary>Does it cost anything?</summary><p>No. Aegida is free, with no ads and no account.</p></details>
   <details><summary>Who can see what is on my phone?</summary><p>Nobody at Aegida. What Aegida looks at stays on your phone. The only thing Aegida sends is the short note to your guardian, and only if you turned that on. If you also chose the website-blocking step in setup, your phone asks Cloudflare, a large internet company, which websites to refuse. That is a phone setting, and you can turn it off.</p></details>
-  <details><summary>What is the website-blocking step in setup?</summary><p>It is optional. It sets one switch on your phone, called Private DNS, so that your phone refuses to open websites that are known to be scams. The blocking is done by Cloudflare, not by Aegida. Aegida only checks that the switch is still set and tells you, and your guardian if you chose that, if it gets turned off. You can skip it and Aegida still checks your messages and apps.</p></details>
+  <details><summary>What is the website-blocking step in setup?</summary><p>It is optional. It sets one switch on your phone, called Private DNS, so that your phone refuses to open many websites that Cloudflare knows to be harmful. The blocking is done by Cloudflare, not by Aegida. Aegida only checks that the switch is still set and tells you, and your guardian if you chose that, if it gets turned off. You can skip it and Aegida still checks your messages and apps.</p></details>
   <details><summary>What does the person I choose get, exactly?</summary><p>One short note when something serious happens, such as the example above. They also get a note if Aegida has not been able to check in for two days, because the phone may be off. They do not get your messages or any whole web address. A note about a scam message can say which app it came from and show the website with most of its letters hidden, like pa*****.example, so you can tell sites apart.</p></details>
   <details><summary>What does “1 thing needs a tap” mean?</summary><p>Aegida found something and wants you to look at it. Tap the big button under it. It shows what happened and what to do. Sometimes there is nothing to fix, and you just tap “Got it”. It stays on Home until you have looked at it.</p></details>
   <details><summary>What if Aegida asks “Was that you?”</summary><p>Aegida asks when something new appears that you may have done yourself, such as a new website sending you notifications or a change to your phone. Under the question it says which website or app it is about; for an app, the name the app gives itself, whether it came from the Play Store, and the day it was added, which an app cannot fake. Tapping Aegida's notice opens this question. If it was you, tap “Yes, that was me” and Aegida remembers. A website that sent fake warnings before stays hidden, even after Yes. If not, tap “No, show me”: Aegida opens the right switch so you can turn it off. For a website, Aegida then waits a week before asking again.</p></details>
@@ -299,7 +299,7 @@
 <div id="detailed-view">
 
   <h1>How Aegida (AY-gih-dah) works, in detail</h1>
-  <p class="lead">For readers who want to check the mechanism. This page describes Aegida 0.4.5 and was checked against the app's code. Where something has not been tested on a real device, it says so.</p>
+  <p class="lead">For readers who want to check the mechanism. This page describes Aegida 0.4.6 and was checked against the app's code. Where something has not been tested on a real device, it says so.</p>
 
   <h2>In two lines</h2>
   <p>Aegida reads the title and text of notifications through Android's notification-access service, checks them on the phone against fixed rules and a signed list of known bad hosts, and tells the owner in plain words. If the owner turned it on, it sends one fixed sentence to one chosen person through ntfy.sh.</p>
@@ -507,7 +507,7 @@
 </main>
 
 <footer>
-  <p>This page describes Aegida 0.4.5. Updated November 24, 2026.</p>
+  <p>This page describes Aegida 0.4.6. Updated December 3, 2026.</p>
   <p>Questions: <a href="mailto:kidzi+aegida@idzifamily.com">kidzi+aegida@idzifamily.com</a> &middot; <a href="privacy.html">Privacy policy</a></p>
 </footer>
 

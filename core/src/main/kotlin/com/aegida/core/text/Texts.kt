@@ -235,8 +235,8 @@ object Texts {
         const val ACCESS_SKIP_BACK = "Go back"
         const val ACCESS_SKIP_ANYWAY = "Skip anyway"
 
-        const val FILTER_TITLE = "Block scam websites"
-        const val FILTER_BODY = "Your phone can refuse to open known scam websites. It takes one setting."
+        const val FILTER_TITLE = "Block harmful websites"
+        const val FILTER_BODY = "Your phone can refuse to open many known harmful websites. It takes one setting."
         const val FILTER_COPY_AND_OPEN = "Copy the address and open settings"
         const val FILTER_STEPS = "1. Tap the big button below. It copies the address and opens Settings.\n" +
             "2. Find Private DNS. It is usually under Network or Connections, then More or Advanced.\n" +

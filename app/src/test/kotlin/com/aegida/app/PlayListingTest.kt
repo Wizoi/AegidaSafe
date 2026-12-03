@@ -166,6 +166,14 @@ class PlayListingTest {
     }
 
     /** T7: the family-facing page gives the store contact address in its own sentence (the footer has it too), and asks for a review. */
+    /** #202: the website filter is Cloudflare's malware-blocking resolver; no public page says it refuses scam websites. */
+    @Test fun noPublicPageSaysTheWebsiteFilterRefusesScamWebsites() {
+        val claim = Regex("""refuse[sd]?[^.]{0,40}scam|known to be scams|Block scam websites""", RegexOption.IGNORE_CASE)
+        for (file in listOf(File("../docs/site/privacy.html"), File("../docs/site/how-it-works.html"), File(listing, "full-description.txt"))) {
+            assertEquals("${file.path} says the filter refuses scam websites", emptyList<String>(), claim.findAll(file.readText()).map { it.value }.toList())
+        }
+    }
+
     @Test fun theHowItWorksPageGivesTheStoreContactEmail() {
         val email = File(play, "contact-email.txt").readText().trim()
         val page = File("../docs/site/how-it-works.html").readText()

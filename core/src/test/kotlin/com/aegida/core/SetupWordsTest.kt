@@ -9,6 +9,14 @@ import org.junit.Test
 
 /** docs/tester-feedback-design.md T3: setup words that confused, one test per changed string; the app speaks as "Aegida", never "I". */
 class SetupWordsTest {
+    /** #202: the filter is Cloudflare's "Block malware" resolver; it refuses websites it knows to be harmful, not "scam websites". */
+    @Test fun theWebsiteFilterStepPromisesHarmfulWebsitesNotScamWebsites() {
+        for (text in listOf(Texts.Setup.FILTER_TITLE, Texts.Setup.FILTER_BODY)) {
+            assertFalse(text, text.contains("scam", ignoreCase = true))
+            assertTrue(text, text.contains("harmful websites"))
+        }
+    }
+
     @Test fun theNameBoxAsksForHerFirstNameNotHowToAddressHer() { // T3.4
         assertEquals("Your first name", Texts.Setup.YOUR_NAME)
     }

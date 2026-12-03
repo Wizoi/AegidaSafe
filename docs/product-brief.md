@@ -26,7 +26,7 @@ A welcome screen, then six steps (seven on a Samsung):
 3. **Tell your guardian:** Aegida drafts an email in the owner's own mail app; the owner presses Send. It has ntfy install links (Android and iPhone) and the owner's private alert link (a long random ntfy.sh topic).
 4. **Alerts:** "Let Aegida tell your guardian about serious problems," Yes or No. Off at any time in My settings.
 5. **Notification access and banners:** the two permissions Aegida needs to read notices and to show warnings. Skipping asks first.
-6. **Block scam websites:** guided Private DNS setup with Cloudflare's security filter (`security.cloudflare-dns.com`).
+6. **Block harmful websites:** guided Private DNS setup with Cloudflare's security filter (`security.cloudflare-dns.com`).
 7. **Samsung only, Auto Blocker:** "One more switch to try," with Show me, "I turned it on" and Not now. Aegida can't read the switch, so it keeps only what the owner said.
 
 The baseline (how the phone is set up today) is taken quietly when setup finishes.

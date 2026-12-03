@@ -416,7 +416,7 @@ def board_setup():
                + bd(T, X.Setup.ACCESS_STEP, 15) + btn(T, X.Setup.ACCESS_OPEN) + btn(T, X.Setup.ACCESS_ALLOW_BANNERS) + quiet(T, X.Common.NOT_NOW),
                "Shown with nothing granted yet. Each part is replaced by its done line (\"%s\" / \"%s\") once she has done it, and Continue replaces Not now when both are on." % (X.Setup.ACCESS_DONE, X.Setup.BANNERS_DONE))
     steps = X.Setup.FILTER_STEPS.replace("%s", X.Setup.FILTER_STEPS and "security.cloudflare-dns.com")
-    p6 = phone(6, "Block scam websites", step(6) + hd(T, X.Setup.FILTER_TITLE, 22) + bd(T, X.Setup.FILTER_BODY, 14)
+    p6 = phone(6, "Block harmful websites", step(6) + hd(T, X.Setup.FILTER_TITLE, 22) + bd(T, X.Setup.FILTER_BODY, 14)
                + '<div style="font-size:12.5px;line-height:1.3">%s</div>' % e(steps) + bd(T, X.Setup.FILTER_NOT_YET, 14)
                + btn(T, X.Setup.FILTER_COPY_AND_OPEN) + quiet(T, X.Setup.FILTER_CHECK),
                "One big button: it copies the address and opens Android's network settings. Aegida cannot switch it on for her; it reads the result when she comes back. Not on yet shows 'Not now'; on shows 'Website protection is on.' and Continue.")
