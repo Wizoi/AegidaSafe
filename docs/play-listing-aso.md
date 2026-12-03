@@ -91,9 +91,11 @@ Must never: a real person's data, a real bank or brand, a state the app cannot r
 the icon tile, so it does not repeat the icon. Made by `scripts/make-launcher-icon.py` as today.
 
 ### Also
-- Tags (Play Console, up to five): pick from Google's list in the Console, nearest to scam detection, security tools and senior
-  or family use. Kevin sets them; Gradle Play Publisher does not.
-- Alt text: Play Console only (Gradle Play Publisher does not upload it); Kevin pastes the six lines above.
+- Tags (Play Console, Dec 3): House & home, Parenting, Privacy & security (already set) and Tools (added). Four, not five: the
+  rest of Google's list would call Aegida something it is not (Remote control, Text messaging) or put it among unrelated peers
+  (Communication). There are no tags for scams, seniors or families. Category stays House & Home (not changed).
+- Alt text: the Play Console asset editor (Dec 3) has only a name and organizer tags, which Google says are never shown, and no
+  alt text field; the six lines above are kept for when the field is offered. Gradle Play Publisher cannot set them either.
 - No A/B tests (Kevin).
 - Ratings: the Rate button (0.4.5) is the main lever on ranking; nothing else is added.
 
