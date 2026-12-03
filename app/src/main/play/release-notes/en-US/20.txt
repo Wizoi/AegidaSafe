@@ -1,0 +1,2 @@
+What's new:
+• The optional website-blocking step now says exactly what Cloudflare's filter does: it refuses many known harmful websites

@@ -17,8 +17,8 @@ android {
         applicationId = "com.aegida.app"
         minSdk = 29 // RoleManager (default-app drift) needs Android 10
         targetSdk = 36 // Play: within one year of the latest Android
-        versionCode = 19
-        versionName = "0.4.5"
+        versionCode = 20
+        versionName = "0.4.6"
         // Device-test builds report -local so they cannot be mistaken for a Play build.
         if (project.hasProperty("localBuild")) versionNameSuffix = "-local"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
