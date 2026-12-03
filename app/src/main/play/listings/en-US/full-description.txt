@@ -1,28 +1,34 @@
-Aegida (say it AY-gih-dah) helps you spot scam links and fake warnings on your phone. It tells you what it finds in big, plain words, and shows you what to do next. It runs quietly, so you do not need to open it each day. Everything it does is your choice, and you can switch it off at any time.
+Aegida looks out for scams on your phone. It spots links in scam texts and messages, hides fake "your phone has a virus" alerts that websites send, and notices well-known apps that would let a stranger control your phone. It tells you what it finds in big, plain words, and what to do next.
+
+Aegida is made for older adults and the families who help them. It runs quietly, so you do not need to open it each day. Everything it does is your choice, and you can switch it off at any time.
 
 Scammers do this for a living, and anyone can be fooled. You should not have to work out on your own which messages are fake. That is what Aegida is for.
 
-If a family member or a friend sent you this app, it is because they care about you. Here is what it does.
-
 For families
-Setting this up for a parent or grandparent? You can sit with them for the five-minute setup. If they say yes, a family member or friend they choose gets a short note in the free ntfy app when something serious happens, never the words of their messages.
+Setting this up for a parent or grandparent? You can sit with them for the five-minute setup. If they say yes, a family member or friend they choose gets a short note in the free ntfy app when something serious happens, never the words of their messages. They also get a note if the phone has not checked in for about two days.
 
-What Aegida does
-- Looks out for scam links and fake warnings in the messages and alerts on your phone.
-- Tells you in plain words if something looks wrong, and what to do next.
-- Tells you when it finds nothing. You will see "No known problems found."
-- Can send one person you trust a short note, so they can call you. This happens only if you turn it on.
+What Aegida looks out for
+- Scam and phishing links in the notifications you get for texts, emails and other apps. Aegida checks each link against a list of known scam websites, refreshed daily over Wi-Fi, and looks for links dressed up as some well-known US banks, shops, delivery companies and government offices. It never opens the link.
+- Fake warnings that websites send as notifications in Chrome, such as "Your phone has a virus". Aegida hides them and tells you which website sent them.
+- Well-known remote-control apps, the kind fake tech-support callers ask people to install.
+- Spying apps on a public list of known ones.
+- New apps added after setup from outside the Play Store or, on a Samsung, the Galaxy Store.
+- Apps that keep sending ads as notices.
+- Important changes, such as a new app that can read your notifications or control your screen.
+- If you choose: help turning on Cloudflare's free website filter in your phone's settings, which refuses many known harmful websites. Aegida tells you if it is turned off.
+
+When Aegida finds nothing, it says so: "No known problems found."
 
 You stay in charge
+- Aegida can send one person you trust a short note, so they can call you. This happens only if you turn it on.
 - You pick who that person is. You can change them, or turn this off, whenever you like.
-- Nothing is sent to anyone until you say yes.
 - The person you pick never sees your messages. They only get a short note that you may need a call.
 - Setting up takes about five minutes. The words are big, and someone can sit with you the first time.
 
 What your phone will ask you to allow
 Your phone will ask you a few questions. Here is why.
 - Notification access: so Aegida can look at the alerts and messages on your screen for scam links. It never sends what they say. When it warns you about one, it keeps who sent it and its first words on this phone, so you can see what it was. History keeps a short line for 90 days.
-- A list of your apps: so Aegida can notice a new app that came from outside the Play Store or, on a Samsung, the Galaxy Store, or one that lets someone else control your phone.
+- A list of your apps: so Aegida can notice a new app that came from outside the Play Store or, on a Samsung, the Galaxy Store, a known spying app, or one that lets someone else control your phone.
 - A small notice on your screen: so you can see that Aegida is running.
 - Internet: to get its list of known scams, and to send your short note if you turned that on.
 
@@ -39,4 +45,4 @@ No app can catch every scam. Aegida is one helper, and you and the people you tr
 
 How Aegida works, in plain words or in detail: https://wizoi.github.io/Aegida-Feed/how-it-works.html
 
-Aegida is free.
+Aegida (say it AY-gih-dah) is free.

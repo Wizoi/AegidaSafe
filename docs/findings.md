@@ -20,3 +20,4 @@ Same idea as above, with one result column: how it was checked, what changed, an
 
 | # | Date | Context | Finding | Result: how it was checked, what changed, status |
 |---|---|---|---|---|
+| 202 | 2026-12-03 | Listing review (Opus) | The setup step (Texts, "Your phone can refuse to open known scam websites") and how-it-works say the optional website filter refuses scam websites, but it is Cloudflare's security resolver, which the page itself calls malware-blocking; whether it also refuses phishing sites is not checked | Checked: Texts.kt website-step body, how-it-works.html:415; the new store text says "many known harmful websites". Open: next app release, check Cloudflare's own description of security.cloudflare-dns.com and make the setup step and the page say exactly that |

@@ -161,7 +161,7 @@ class PlayListingTest {
 
     /** T6: the short description and the "For families" paragraph the testers asked for. */
     @Test fun theListingSpeaksToFamiliesSettingUpForAParent() {
-        assertEquals("Spots scam links and fake virus pop-ups. Can tell one family member you choose.", text("short-description.txt"))
+        assertEquals("Spots links in scam texts and fake virus alerts. Can tell family you choose.", text("short-description.txt"))
         assertTrue(text("full-description.txt").contains("Setting this up for a parent or grandparent?"))
     }
 
