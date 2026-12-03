@@ -24,7 +24,7 @@ Play needs Kevin's explicit yes first, every time** (CLAUDE.md). A rejected uplo
 | What | Where |
 | :-- | :-- |
 | Title, short and full description | `app/src/main/play/listings/en-US/*.txt` (limits 30 / 80 / 4000) |
-| Icon 512x512, feature graphic 1024x500 | `.../graphics/icon`, `.../graphics/feature-graphic`; made by `python -I scripts/make-launcher-icon.py` from `design/logo` |
+| Icon 512x512, feature graphic 1024x500, six phone screenshots 1080x2160 | `.../graphics/icon` by `python -I scripts/make-launcher-icon.py` from `design/logo`; the feature graphic and the captioned screenshots by `python -I scripts/make-store-images.py` from the emulator captures in `design/store-screenshots/raw` (docs/play-listing-aso.md) |
 | Phone screenshots (2 to 8) | `.../graphics/phone-screenshots/` (real captures from the emulator, see below) |
 | Release notes | `app/src/main/play/release-notes/en-US/<versionCode>.txt` (500 chars) |
 | Launcher icon in the app | `app/src/main/res/mipmap-anydpi`, `drawable/ic_launcher_foreground.xml` (same script) |

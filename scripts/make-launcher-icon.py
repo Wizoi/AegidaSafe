@@ -9,15 +9,14 @@ changes, update both. Writes:
   app/src/main/res/values/ic_launcher_background.xml        adaptive icon background colour
   app/src/main/res/mipmap-anydpi/ic_launcher.xml            (and ic_launcher_round.xml; minSdk 29 means adaptive always)
   app/src/main/play/listings/en-US/graphics/icon/icon.png                      512 x 512
-  app/src/main/play/listings/en-US/graphics/feature-graphic/feature-graphic.png  1024 x 500
 
-The feature graphic uses Segoe UI from Windows; the store images are committed, so this only needs rerunning when the
-logo or the tagline changes.
+The store icon is committed, so this only needs rerunning when the logo changes. The feature graphic and the
+screenshots are made by scripts/make-store-images.py.
 """
 import math
 import pathlib
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RES = ROOT / "app/src/main/res"
@@ -115,30 +114,6 @@ def play_icon() -> None:
     print("wrote", out.relative_to(ROOT))
 
 
-def feature_graphic() -> None:
-    w, h = 1024 * SCALE, 500 * SCALE
-    img = Image.new("RGB", (w, h), TEAL)
-    draw = ImageDraw.Draw(img)
-    # A cream tile with the shield, left; the name and one plain sentence, right.
-    tile = 380 * SCALE
-    x0, y0 = 70 * SCALE, (h - tile) // 2
-    draw.rounded_rectangle([x0, y0, x0 + tile, y0 + tile], radius=70 * SCALE, fill=CREAM)
-    unit = tile / 108.0
-    draw_shield(draw, unit * GROUP_SCALE, x0 + GROUP_OFFSET * unit, y0 + GROUP_OFFSET * unit)
-    fonts = pathlib.Path("C:/Windows/Fonts")
-    name_font = ImageFont.truetype(str(fonts / "segoeuib.ttf"), 130 * SCALE)
-    line_font = ImageFont.truetype(str(fonts / "segoeui.ttf"), 40 * SCALE)
-    tx = x0 + tile + 60 * SCALE
-    draw.text((tx, 130 * SCALE), "Aegida", font=name_font, fill=CREAM)
-    draw.text((tx + 6 * SCALE, 300 * SCALE), "Looks out for scams", font=line_font, fill=CREAM)
-    draw.text((tx + 6 * SCALE, 352 * SCALE), "on your phone.", font=line_font, fill=CREAM)
-    out = GRAPHICS / "feature-graphic/feature-graphic.png"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    img.resize((1024, 500), Image.LANCZOS).save(out)
-    print("wrote", out.relative_to(ROOT))
-
-
 if __name__ == "__main__":
     write_resources()
     play_icon()
-    feature_graphic()
