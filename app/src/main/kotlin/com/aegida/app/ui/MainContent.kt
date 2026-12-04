@@ -28,8 +28,6 @@ import com.aegida.platform.invite.InviteEmail
 import com.aegida.platform.notify.FixActions
 import com.aegida.platform.notify.StoreActions
 import kotlinx.coroutines.launch
-import java.time.ZoneId
-import java.util.Locale
 
 @Composable
 internal fun MainContent(state: MainState, vm: MainViewModel, asked: FindingKey? = null, onAsked: () -> Unit = {}) {
@@ -63,7 +61,7 @@ internal fun MainContent(state: MainState, vm: MainViewModel, asked: FindingKey?
 @Composable
 private fun TabContent(tab: Tab, state: MainState, vm: MainViewModel, show: (Page) -> Unit) {
     val context = LocalContext.current
-    val shown = ShownAt(state.now, ZoneId.systemDefault(), Locale.getDefault())
+    val shown = shownAt(state.now)
     when (tab) {
         Tab.Home -> HomeScreen(
             state.home, state.setup.pictureId, shown,
@@ -146,7 +144,7 @@ private fun PageContent(page: Page, state: MainState, vm: MainViewModel, show: (
             WhatYouSeePage(pictureId, state.noticesOn, guardian = GuardianReach.of(LocalContext.current, state.guardians)) { show(Page.None) }
         is Page.NoisyApp -> NoisyAppScreen(page.finding, state, vm, show)
         is Page.Advice -> AdvicePage(
-            pictureId, page.finding, ShownAt(state.now, ZoneId.systemDefault(), Locale.getDefault()),
+            pictureId, page.finding, shownAt(state.now),
             onGotIt = { vm.acknowledge(page.finding); show(Page.None) },
             onFine = { vm.answer { allow(page.finding.key) }; show(Page.None) },
         )
@@ -186,7 +184,7 @@ private fun ChangeGuardianPage(state: MainState, vm: MainViewModel, show: (Page)
 private fun ConfirmPage(finding: Finding, state: MainState, vm: MainViewModel, show: (Page) -> Unit) {
     val context = LocalContext.current
     val pictureId = state.setup.pictureId
-    val shown = ShownAt(state.now, ZoneId.systemDefault(), Locale.getDefault())
+    val shown = shownAt(state.now)
     val guardian = GuardianReach.of(context, state.guardians)
     val scope = rememberCoroutineScope()
     // Yes and No stay pinned above the tab bar; the words above them scroll (#171).
@@ -214,7 +212,7 @@ private fun ConfirmPage(finding: Finding, state: MainState, vm: MainViewModel, s
 private fun NoisyAppScreen(finding: Finding, state: MainState, vm: MainViewModel, show: (Page) -> Unit) {
     val context = LocalContext.current
     val app = finding.key.subject
-    val shown = ShownAt(state.now, ZoneId.systemDefault(), Locale.getDefault())
+    val shown = shownAt(state.now)
     NoisyAppPage(
         state.setup.pictureId, finding, shown,
         NoisyAppActions(
