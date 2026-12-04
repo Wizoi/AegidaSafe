@@ -1,5 +1,6 @@
-# Versions match SmugView where it has them (AGP, Kotlin, Hilt, Room, WorkManager, OkHttp) so tooling
-# and habits transfer. Robolectric is newer than SmugView's because 4.16 is the first with API 36.
+# Upgraded to AGP 9 on Dec 4 (finding #203, docs/agp9-upgrade.md): AGP 9 compiles Kotlin itself (no kotlin-android plugin),
+# KSP2, Hilt 2.60, Room 2.8, Play Publisher 4. These no longer match SmugView, which can follow the same plan later;
+# build snippets from SmugView (kotlin-android, kotlinOptions, Play Publisher 3) do not copy across.
 [versions]
 agp = "9.5.3"
 kotlin = "2.3.21"
