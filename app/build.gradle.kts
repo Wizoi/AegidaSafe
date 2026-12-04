@@ -1,17 +1,12 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 // Wires and draws. No decisions here (LayerTest): logic goes in :detectors / :alerts.
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.hilt)
     alias(libs.plugins.play.publisher)
 }
-
-kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 
 android {
     namespace = "com.aegida.app"
@@ -71,15 +66,6 @@ android {
     }
 }
 
-// Dagger 2.57.2 carries Kotlin metadata reader 2.2.0 and stops on classes compiled by Kotlin 2.3 ("Provided Metadata instance has
-// version 2.3.0, while maximum supported version is 2.2.0"). Reading with the matching reader is enough; remove with the Dagger bump in
-// the AGP 9 step (Dagger 2.60.1 is built with Kotlin 2.3).
-configurations.configureEach {
-    resolutionStrategy.eachDependency {
-        if (requested.group == "org.jetbrains.kotlin" && requested.name == "kotlin-metadata-jvm") useVersion(libs.versions.kotlin.get())
-    }
-}
-
 dependencies {
     implementation(project(":alerts"))
     implementation(project(":platform"))
@@ -123,7 +109,7 @@ dependencies {
 
 // Keep each release's R8 mapping so a crash line from the support log can be deobfuscated later (retrace).
 // release-mappings/ is git-ignored; the bundle also carries the mapping for Play.
-val archiveReleaseMapping by tasks.registering(Copy::class) {
+val archiveReleaseMapping = tasks.register<Copy>("archiveReleaseMapping") {
     val mappingDir = rootProject.layout.projectDirectory.dir("release-mappings/${android.defaultConfig.versionCode}")
     val archived = mappingDir.file("mapping.txt").asFile
     from(layout.buildDirectory.file("outputs/mapping/release/mapping.txt"))
@@ -132,15 +118,17 @@ val archiveReleaseMapping by tasks.registering(Copy::class) {
         if (!archived.isFile) throw GradleException("R8 mapping was not archived to $archived")
     }
 }
-tasks.matching { it.name == "minifyReleaseWithR8" }.configureEach {
+// AGP 9 writes the final mapping.txt in mergeReleaseComposeMapping (after R8), so the archive follows that task.
+tasks.matching { it.name == "mergeReleaseComposeMapping" }.configureEach {
     finalizedBy(archiveReleaseMapping)
 }
+archiveReleaseMapping.configure { mustRunAfter("mergeReleaseComposeMapping") }
 
 // Gradle Play Publisher takes release notes only from release-notes/<locale>/<track>.txt or default.txt, never from
 // <versionCode>.txt (findings #83: Play kept showing version 1's "Initial Release"). The notes stay per version as the
 // history (release-notes/en-US/<versionCode>.txt, checked by PlayListingTest); this copies the current version's file to
 // src/release/play/release-notes/en-US/default.txt (git-ignored) before the plugin builds its upload resources.
-val syncReleaseNotes by tasks.registering(Copy::class) {
+val syncReleaseNotes = tasks.register<Copy>("syncReleaseNotes") {
     from(layout.projectDirectory.file("src/main/play/release-notes/en-US/${android.defaultConfig.versionCode}.txt"))
     into(layout.projectDirectory.dir("src/release/play/release-notes/en-US"))
     rename { "default.txt" }

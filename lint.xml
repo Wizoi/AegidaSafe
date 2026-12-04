@@ -22,4 +22,12 @@
       year behind the latest Android (CLAUDE.md, "Before committing or shipping"), and a rejected upload can burn its versionCode.
       It is the one date-driven check that is a real deadline, so it should stop the build.
     -->
+    <!--
+      :platform is a library with no manifest of its own; the app holds QUERY_ALL_PACKAGES (approved, decisions.md phase 2) and the
+      <queries> entries, and lint cannot see them from the library. It reads installed apps and resolves intents on purpose; the
+      app module is still checked with the real manifest.
+    -->
+    <issue id="QueryPermissionsNeeded">
+        <ignore path="platform/src/main/kotlin/**" />
+    </issue>
 </lint>

@@ -102,4 +102,4 @@ private val MarkDashEnd = Offset(0.7f, 0.5f)
 private fun Path.moveTo(point: Offset, scale: Float) = moveTo(point.x * scale, point.y * scale)
 private fun Path.lineTo(point: Offset, scale: Float) = lineTo(point.x * scale, point.y * scale)
 private fun Path.quadraticTo(control: Offset, end: Offset, scale: Float) =
-    quadraticBezierTo(control.x * scale, control.y * scale, end.x * scale, end.y * scale)
+    quadraticTo(control.x * scale, control.y * scale, end.x * scale, end.y * scale)

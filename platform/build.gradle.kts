@@ -1,13 +1,8 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 // Android adapters behind the :core ports. The only home of OkHttp, the system clock, maker-specific
 // code (oem/) and posted notifications (notify/).
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
 }
-
-kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 
 android {
     namespace = "com.aegida.platform"

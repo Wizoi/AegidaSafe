@@ -1,15 +1,10 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 // The only SQL in the app (SqlSingleOwnerTest). Room with exported schemas and explicit migrations;
 // a destructive fallback is banned. Every schema change is a one-way choice: ask first (CLAUDE.md).
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
 }
-
-kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 
 android {
     namespace = "com.aegida.store"

@@ -1,6 +1,7 @@
 package com.aegida.platform.notify
 
 import android.app.Notification
+import android.os.Build
 import android.os.Bundle
 import com.aegida.core.model.NotificationEvent
 import java.time.Instant
@@ -41,11 +42,20 @@ object NotificationMapper {
         extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.let { parts += it.toString() }
         extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.forEach { parts += it.toString() }
         // Read each message bundle directly: the framework helper for this needs API 30, minSdk is 29 (findings #30).
-        extras.getParcelableArray(Notification.EXTRA_MESSAGES)?.forEach { message ->
-            (message as? Bundle)?.getCharSequence(MESSAGE_TEXT_KEY)?.let { parts += it.toString() }
+        messageBundles(extras)?.forEach { message ->
+            message.getCharSequence(MESSAGE_TEXT_KEY)?.let { parts += it.toString() }
         }
         return parts.filter { it.isNotBlank() }.distinct().joinToString("\n")
     }
+
+    /** The chat message bundles. API 33 added a typed read and deprecated the old one; minSdk is 29, so the old read stays for 29-32. */
+    private fun messageBundles(extras: Bundle): List<Bundle>? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            extras.getParcelableArray(Notification.EXTRA_MESSAGES, Bundle::class.java)?.filterNotNull()
+        } else {
+            @Suppress("DEPRECATION") // the only read that exists below API 33
+            extras.getParcelableArray(Notification.EXTRA_MESSAGES)?.mapNotNull { it as? Bundle }
+        }
 
     /** The key MessagingStyle.Message writes its text under (stable since API 24). */
     private const val MESSAGE_TEXT_KEY = "text"
