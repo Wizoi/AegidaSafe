@@ -7,7 +7,8 @@ repositories Dec 4. Finding #203. Rollback point: git tag `pre-agp9`.
 
 Status (Dec 4): steps 0-4 done and merged on main. Final versions: AGP 9.5.3, Gradle 9.9.3, Kotlin 2.3.21, KSP 2.3.14, Dagger/Hilt
 2.60.1, androidx.hilt 1.3.0, Room 2.8.4, Play Publisher 4.1.2, mockk 1.14.9, Compose BOM 2026.06.01 (UI 1.11.4, material3 1.4.0),
-lifecycle 2.10.0 (2.9.1's lint jar breaks under AGP 9 lint), activity 1.8.2 (what Compose and material3 need). Also forced: Room's
+lifecycle 2.10.0 (2.9.1's lint jar breaks under AGP 9 lint), activity 1.8.2 (what Compose and material3 need), WorkManager 2.12.0
+(2.9.0 failed under R8 strict mode, finding #204; strict mode stays on, the AGP 9 default). Also forced: Room's
 MigrationTestHelper needs the full database path under Robolectric; library tests now run on API 36 (one test pinned to 29, its
 pre-R branch); QueryPermissionsNeeded is off for :platform only (the library cannot see the app's QUERY_ALL_PACKAGES); four
 `Locale.getDefault()` reads in composables now follow the configuration. Left: detekt 1.23.8's plugin uses Gradle features that
