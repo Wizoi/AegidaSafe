@@ -15,8 +15,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -51,15 +51,18 @@ fun PictureStep(
  */
 @Composable
 private fun PictureGrid(picked: String?, onPick: (SafetyPicture) -> Unit) {
-    val config = LocalConfiguration.current
-    val fontScale = LocalDensity.current.fontScale
+    val screen = LocalWindowInfo.current.containerSize
+    val density = LocalDensity.current
+    val fontScale = density.fontScale
+    val screenWidth = with(density) { screen.width.toDp() }
+    val screenHeight = with(density) { screen.height.toDp() }
     val perRow = if (fontScale > LARGE_TEXT_SCALE) COLUMNS_LARGE_TEXT else COLUMNS_NORMAL
     val gap = GRID_GAP
     val rows = (SafetyPicture.entries.size + perRow - 1) / perRow
     val label = LABEL_HEIGHT * fontScale
     // Across: the width left after the side padding. Down: the screen less everything above and below the grid.
-    val acrossLimit = (config.screenWidthDp.dp - SIDE_PADDING_BOTH - gap * (perRow - 1)) / perRow
-    val room = config.screenHeightDp.dp - (CHROME + TEXT_CHROME * fontScale)
+    val acrossLimit = (screenWidth - SIDE_PADDING_BOTH - gap * (perRow - 1)) / perRow
+    val room = screenHeight - (CHROME + TEXT_CHROME * fontScale)
     val downLimit = (room - gap * (rows - 1)) / rows - label
     // Large text: the screen scrolls anyway, so keep the big tiles she had before (two across, labels fit).
     val tile = if (perRow == COLUMNS_LARGE_TEXT) LARGE_TEXT_TILE else minOf(acrossLimit, downLimit, MAX_TILE).coerceAtLeast(MIN_TILE)

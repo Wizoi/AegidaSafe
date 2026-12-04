@@ -38,7 +38,7 @@ abstract class ScreenTestBase(private val dark: Boolean, private val fontScale: 
     companion object {
         @JvmStatic
         @Parameters(name = "dark={0} font={1}")
-        fun variants() = listOf(arrayOf(false, 1f), arrayOf(true, 1f), arrayOf(false, 2f), arrayOf(true, 2f))
+        fun variants() = listOf(arrayOf<Any>(false, 1f), arrayOf<Any>(true, 1f), arrayOf<Any>(false, 2f), arrayOf<Any>(true, 2f))
     }
 
     // The Compose test activity is declared only in debug builds (and must never ship), so the release unit

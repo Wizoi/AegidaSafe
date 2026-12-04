@@ -1,9 +1,13 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 // Android adapters behind the :core ports. The only home of OkHttp, the system clock, maker-specific
 // code (oem/) and posted notifications (notify/).
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
 }
+
+kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 
 android {
     namespace = "com.aegida.platform"
@@ -13,7 +17,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
     // Lint (code-health item 6): every issue fails the build, warnings included; no baseline (Kevin, Oct 14: fix what is found).
     lint {
         abortOnError = true

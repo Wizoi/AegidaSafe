@@ -70,6 +70,6 @@ class RoomCheckLogTest {
     }
 
     @Test fun exportedSchemaVersion1Opens() {
-        migrations.createDatabase("schema-check", 1).close()
+        migrations.createDatabase(migrationDbPath("schema-check"), 1).close()
     }
 }

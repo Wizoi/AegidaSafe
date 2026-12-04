@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 // Wires and draws. No decisions here (LayerTest): logic goes in :detectors / :alerts.
 plugins {
     alias(libs.plugins.android.application)
@@ -8,6 +10,8 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.play.publisher)
 }
+
+kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 
 android {
     namespace = "com.aegida.app"
@@ -50,7 +54,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
     // Lint (code-health item 6): every issue fails the build, warnings included; no baseline (Kevin, Oct 14: fix what is found).
     lint {
         abortOnError = true
@@ -68,6 +71,15 @@ android {
     }
 }
 
+// Dagger 2.57.2 carries Kotlin metadata reader 2.2.0 and stops on classes compiled by Kotlin 2.3 ("Provided Metadata instance has
+// version 2.3.0, while maximum supported version is 2.2.0"). Reading with the matching reader is enough; remove with the Dagger bump in
+// the AGP 9 step (Dagger 2.60.1 is built with Kotlin 2.3).
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.kotlin" && requested.name == "kotlin-metadata-jvm") useVersion(libs.versions.kotlin.get())
+    }
+}
+
 dependencies {
     implementation(project(":alerts"))
     implementation(project(":platform"))
@@ -77,6 +89,8 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.runtime)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
     debugImplementation(libs.compose.ui.tooling)
@@ -84,7 +98,7 @@ dependencies {
 
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)
-    implementation(libs.hilt.navigation.compose)
+    implementation(libs.hilt.lifecycle.viewmodel.compose)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.hilt.work)

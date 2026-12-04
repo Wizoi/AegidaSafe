@@ -100,11 +100,11 @@ class UpgradeWithDataTest {
 
     @Test fun aPhoneUpgradedFromTheFirstPlayBuildKeepsItsSetupGuardianBaselineFindingsHistoryOutboxAndChecks() = runTest {
         val rows = rowsWrittenByTheApp()
-        migrations.createDatabase(NAME, 1).apply {
+        migrations.createDatabase(migrationDbPath(NAME), 1).apply {
             for ((table, list) in rows) for (values in list) insert(table, SQLiteDatabase.CONFLICT_ABORT, values)
             close()
         }
-        migrations.runMigrationsAndValidate(NAME, 4, true, *ALL_MIGRATIONS).close()
+        migrations.runMigrationsAndValidate(migrationDbPath(NAME), 4, true, *ALL_MIGRATIONS).close()
 
         val db = Room.databaseBuilder(ApplicationProvider.getApplicationContext(), AegidaDatabase::class.java, NAME)
             .addMigrations(*ALL_MIGRATIONS).allowMainThreadQueries().build()
@@ -125,7 +125,7 @@ class UpgradeWithDataTest {
         target.parentFile!!.mkdirs()
         val file = checkNotNull(javaClass.getResourceAsStream("/upgrade/aegida-v1-emulator.db")) { "missing resource" }
         file.use { input -> target.outputStream().use { input.copyTo(it) } }
-        migrations.runMigrationsAndValidate(NAME_REAL, 4, true, *ALL_MIGRATIONS).close()
+        migrations.runMigrationsAndValidate(migrationDbPath(NAME_REAL), 4, true, *ALL_MIGRATIONS).close()
 
         val db = Room.databaseBuilder(ApplicationProvider.getApplicationContext(), AegidaDatabase::class.java, NAME_REAL)
             .addMigrations(*ALL_MIGRATIONS).allowMainThreadQueries().build()
