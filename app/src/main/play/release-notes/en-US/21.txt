@@ -1,0 +1,2 @@
+What's new:
+• Aegida is now built with Google's latest Android tools. Nothing changes in how it looks or works
