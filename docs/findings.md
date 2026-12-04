@@ -20,3 +20,4 @@ Same idea as above, with one result column: how it was checked, what changed, an
 
 | # | Date | Context | Finding | Result: how it was checked, what changed, status |
 |---|---|---|---|---|
+| 203 | 2026-12-04 | Play recommendation (#197) and Kevin | Upgrade to Android Gradle Plugin 9 (with Gradle 9, Kotlin 2.3, KSP2, Hilt 2.60, Room 2.8, Play Publisher 4); risks: release unit tests silently dropped, stricter R8, Hilt worker factory under KSP2 | Checked: plan with versions verified on the repositories, docs/agp9-upgrade.md. Open: steps 0-4 in that file; rollback tag pre-agp9 |
