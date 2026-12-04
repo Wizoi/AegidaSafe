@@ -156,3 +156,15 @@ tasks.withType<Test>().configureEach {
 // Unit tests run once, on the debug variant (docs/code-health.md), except ManifestPolicyTest, which also checks the release merged
 // manifest: that is the one that ships (findings #35, #105).
 tasks.withType<Test>().matching { it.name == "testReleaseUnitTest" }.configureEach { filter { includeTestsMatching("*ManifestPolicyTest") } }
+
+// ReleaseManifestPolicyTest (debug seeds never ship) only runs through testReleaseUnitTest. AGP 9 defaults
+// android.onlyEnableUnitTestForTheTestedBuildType to true, which drops that task without a word; fail the build instead (findings #203).
+afterEvaluate {
+    val releaseTests = tasks.findByName("testReleaseUnitTest")
+    if (releaseTests == null || !releaseTests.enabled) {
+        throw GradleException(
+            "testReleaseUnitTest is missing or disabled, so ReleaseManifestPolicyTest would not run. " +
+                "Do not set android.onlyEnableUnitTestForTheTestedBuildType=true (it is the default from AGP 9: set it to false).",
+        )
+    }
+}
