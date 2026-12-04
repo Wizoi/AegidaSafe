@@ -35,7 +35,8 @@ class NetworkSingleOwnerTest {
     @Test fun networkOnlyThroughHttpClient() = assertNoViolations(Guards.network)
 
     @Test fun everyRequestNamesAnEndpointNeverAFreeFormUrl() {
-        HttpClient::class.java.declaredMethods.forEach { method ->
+        // Kotlin 2.3 puts the compiler-made `post$default` (default-argument bridge, takes the client first) on the interface itself.
+        HttpClient::class.java.declaredMethods.filterNot { it.isSynthetic }.forEach { method ->
             assertEquals("${method.name} must take an Endpoint first", Endpoint::class.java, method.parameterTypes.first())
         }
     }

@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 // The only SQL in the app (SqlSingleOwnerTest). Room with exported schemas and explicit migrations;
 // a destructive fallback is banned. Every schema change is a one-way choice: ask first (CLAUDE.md).
 plugins {
@@ -7,6 +9,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
+
 android {
     namespace = "com.aegida.store"
     compileSdk = 36
@@ -15,7 +19,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
     // Lint (code-health item 6): every issue fails the build, warnings included; no baseline (Kevin, Oct 14: fix what is found).
     lint {
         abortOnError = true
@@ -35,7 +38,6 @@ ksp {
 dependencies {
     api(project(":core"))
     implementation(libs.room.runtime)
-    implementation(libs.room.ktx)
     ksp(libs.room.compiler)
     implementation(libs.serialization.json)
     implementation(libs.coroutines.core)
