@@ -72,6 +72,12 @@ with "no known problems found", a warning with its plain-words fix, history, my 
 fixture owner). Look at each before committing (CLAUDE.md: both themes, 200% font are checked separately, the store gets the
 normal one).
 
+## After a build-tool change (AGP, Gradle, Kotlin, R8)
+Unit tests run without R8, so walk the release build on the emulator: install the previous release APK, set it up, install the new
+release over it, then force the jobs (`adb shell cmd jobscheduler run -f com.aegida.app <id>`) and ask WorkManager for its state
+(`adb shell am broadcast -a androidx.work.diagnostics.REQUEST_DIAGNOSTICS -p com.aegida.app`). Any `WM-` error in logcat stops the
+release (finding #204: R8 strict mode broke WorkManager in the AGP 9 release build).
+
 ## Track notes
 - Internal, closed (alpha), open (beta) and production are tracks of one app: the same signing key, so a tester moves between them
   with an in-place update. A tester cannot go to a lower versionCode without uninstalling.
