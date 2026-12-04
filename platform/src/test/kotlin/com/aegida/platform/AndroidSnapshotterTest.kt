@@ -205,7 +205,9 @@ class AndroidSnapshotterTest {
         assertEquals("", apps.getValue("com.evil.other").label)
     }
 
-    @Test fun appsAreReadWithTheirNameTheStoreThatInstalledThemAndWhetherTheyShippedWithThePhone() {
+    // AGP 9 gives library tests targetSdk 36, where setInstallerPackageName no longer feeds getInstallSourceInfo in the Robolectric shadow
+    // (see installFromStore); pinned to API 29, the phone this branch of installersOf serves.
+    @Test @org.robolectric.annotation.Config(sdk = [29]) fun appsAreReadWithTheirNameTheStoreThatInstalledThemAndWhetherTheyShippedWithThePhone() {
         install("org.play.app", "Play App", "com.android.vending")
         install("org.byhand.app", "By Hand", null)
         install("com.android.phone", "Phone", null, system = true)
