@@ -42,6 +42,7 @@ DEFAULT_JAVA = r"C:\Program Files\Android\Android Studio\jbr"
 
 
 AMUT = pathlib.Path(tempfile.gettempdir()) / "amut"
+LOGS = AMUT / "logs"  # a failed build's output, kept for a look (findings #201, #205)
 
 
 def restore_leftovers():
@@ -94,13 +95,27 @@ def gradle(tasks, root=ROOT):
     out = proc.stdout + proc.stderr
     failed = sorted(set(re.findall(r"^(\S+ > .+?) FAILED$", out, re.M)))
     compile_error = bool(re.search(r"^e: ", out, re.M)) or "Compilation error" in out
-    return {"built": "BUILD SUCCESSFUL" in out, "failed": failed, "compile_error": compile_error, "seconds": time.time() - started}
+    return {"built": "BUILD SUCCESSFUL" in out, "failed": failed, "compile_error": compile_error, "seconds": time.time() - started, "out": out}
+
+
+def why_it_failed(name, out):
+    """Keeps a failed build's output (findings #201, #205) and returns Gradle's own reason, so an ERROR is never a mystery."""
+    LOGS.mkdir(parents=True, exist_ok=True)
+    (LOGS / f"{name}.log").write_text(out, encoding="utf-8")
+    reason = re.search(r"\* What went wrong:\s*\n(.+)", out)
+    return reason.group(1).strip()[:120] if reason else "no reason in the output"
 
 
 def check(name, rel_file, find, replace, tasks, root=ROOT):
     original, key = apply(rel_file, find, replace, root)
+    retried = ""
     try:
         result = gradle(tasks, root)
+        if not result["built"] and not result["failed"] and not result["compile_error"]:
+            # A build that fails with no failing test and no compile error has been a passing hiccup of a parallel worker
+            # (findings #201, #205): keep its log, say why, and run that check once more before calling it an ERROR.
+            retried = f" (retried; first build: {why_it_failed(name, result['out'])})"
+            result = gradle(tasks, root)
     finally:
         put_back(rel_file, original, key, root)
     if result["compile_error"] and not result["failed"]:
@@ -112,8 +127,8 @@ def check(name, rel_file, find, replace, tasks, root=ROOT):
     elif result["built"]:
         verdict, detail = "SURVIVED", "all tests passed with the bug in place"
     else:
-        verdict, detail = "ERROR", "the build failed without a failing test"
-    print(f"{verdict:<9} {name:<34} {result['seconds']:>5.0f}s  {detail}", flush=True)
+        verdict, detail = "ERROR", f"the build failed without a failing test: {why_it_failed(name, result['out'])}"
+    print(f"{verdict:<9} {name:<34} {result['seconds']:>5.0f}s  {detail}{retried}", flush=True)
     return verdict
 
 
