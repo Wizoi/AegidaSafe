@@ -3,9 +3,10 @@
     python -I scripts/make-store-images.py
 
 Reads design/store-screenshots/raw/*.png: 1080 x 2160 captures from the emulator (Aegida36, light theme, 100% font, demo
-status bar), made-up names only, never a real person, bank or brand. Writes:
+status bar), made-up names only, never a real person, bank or brand. guardian-ntfy.png is the free ntfy app (F-Droid build
+1.25.2) on the emulator, subscribed to a throwaway channel and showing two real notes Aegida sent through ntfy.sh (Dec 7). Writes:
 
-  app/src/main/play/listings/en-US/graphics/phone-screenshots/1-...6-*.png  1080 x 2160 each
+  app/src/main/play/listings/en-US/graphics/phone-screenshots/1-...7-*.png  1080 x 2160 each
   app/src/main/play/listings/en-US/graphics/feature-graphic/feature-graphic.png  1024 x 500
 
 Each screenshot is the real screen under a short caption on Aegida's teal (Google: real app screens first, a tagline at most
@@ -35,7 +36,8 @@ SCREENS = [
     ("3-nothing-found.png", "home.png", "Says so when it finds nothing"),
     ("4-what-you-will-see.png", "all-set.png", "Explains what to expect, in big words"),
     ("5-one-person-you-trust.png", "guardian-step.png", "If you choose, tells one person you trust"),
-    ("6-five-minute-setup.png", "welcome.png", "Set up in about five minutes"),
+    ("6-what-your-family-sees.png", "guardian-ntfy.png", "What your family sees in the free ntfy app"),
+    ("7-five-minute-setup.png", "welcome.png", "Set up in about five minutes"),
 ]
 
 

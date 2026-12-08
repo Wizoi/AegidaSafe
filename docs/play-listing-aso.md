@@ -78,11 +78,13 @@ short cream caption, no device frame, a clean status bar. Made by a script from 
 | 3 | 3-nothing-found | Says so when it finds nothing | Aegida's Home: your phone looks good, checked today, no known problems found, and a Call a guardian button |
 | 4 | 4-what-you-will-see | Explains what to expect, in big words | The last setup page: Aegida works quietly, and what a notice from Aegida looks like |
 | 5 | 5-one-person-you-trust | If you choose, tells one person you trust | The setup step that asks whether Aegida may tell your guardian about serious problems |
-| 6 | 6-five-minute-setup | Set up in about five minutes | Aegida's welcome screen with a big Let's go button |
+| 6 | 6-what-your-family-sees | What your family sees in the free ntfy app | The free ntfy app on a family member's phone with two short notes from Aegida about Ruth's phone (Kevin, Dec 7) |
+| 7 | 7-five-minute-setup | Set up in about five minutes | Aegida's welcome screen with a big Let's go button |
 
 Captured on the emulator Dec 3 (raw files in `design/store-screenshots/raw`): the website is a made-up
 `phone-alert-check.example` serving the popup-spam fixture, the app a made-up "Lucky Spin Wheel" fixture; the Home capture is
-from Nov 13. A scam-link screenshot was dropped: it would have shown a real scam address unmasked (review).
+from Nov 13. Screenshot 6 (Dec 7) is the free ntfy app (F-Droid 1.25.2) on the emulator, subscribed through the invitation's
+link to a throwaway channel, showing the two real notes Aegida sent (the website's name masked as designed). A scam-link screenshot was dropped: it would have shown a real scam address unmasked (review).
 
 Must never: a real person's data, a real bank or brand, a state the app cannot reach, red, "safe".
 
