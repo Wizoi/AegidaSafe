@@ -42,7 +42,7 @@ class LinkDetector @Inject constructor() : Detector {
         val prepared = listOf(event.title, event.text).flatMap { Links.findThorough(LinkText.prepare(it)) }
             .filter { it.raw.contains("://") || TopLevelDomains.isDomain(it.host.substringAfterLast('.')) }
         val links = (plain + prepared).distinctBy { it.host to it.path }
-        // A trusted app (RoboForm from Play) names her own saved sites (Kevin, Dec 17; rows TA1-TA9).
+        // A trusted app (RoboForm from Play) names her own saved sites (Kevin, Dec 17; rows TA1-TA17).
         val trusted = TrustedLinkApps.trusts(input.snapshot.app(event.packageName))
         return links.mapNotNull { link ->
             val problem = when {

@@ -109,7 +109,7 @@ Pure, deterministic, given `Inputs(snapshot, baseline, feeds, linkEvent?, now)`.
 
 | Detector | Owns the question | Build order |
 |---|---|---|
-| `LinkDetector` | "Is this URL known-bad or a look-alike?" (the signed scam list from Phishing.Database, plus look-alike signs). Never fetches the URL. A trusted app (`TrustedLinkApps`: RoboForm from Play) gets no plain look-alike warning; the scam list still applies (findings #208) | 1 |
+| `LinkDetector` | "Is this URL known-bad or a look-alike?" (the signed scam list from Phishing.Database, plus look-alike signs). Never fetches the URL. A trusted app (`TrustedLinkApps`: RoboForm and six other well-known password managers, from Play) gets no plain look-alike warning; the scam list still applies (findings #208) | 1 |
 | `PopupSpamDetector` | Website notices (Chrome posts each site on its own channel). A site she did not allow that sends alarming words (`ScareWords`): a fake warning, hidden, guardian told. A site new since setup: snoozed and asked "Was that you?". A site she allowed (Yes, or there at setup) that sends alarming words: `SiteScaryNews`, hidden, she is told "A website you allowed sent an alarming message", no guardian message (findings #148). A Yes for a site with an alarming fake warning on record keeps it hidden (`ChangeAcceptor`, findings #149, #150) | 1 |
 | `DnsDetector` | Private DNS configured to the chosen provider (the readable "safety switch"; storyboard scenario 4 uses it) | 1 |
 | `HealthDetector` | "Is Aegida itself still able to look out?" (listener access on, listener actually bound within the last hour (`ListenerNotConnected`, not in a new process's first 2 minutes), banners allowed, daily check ran, feed fresh) | 1 |

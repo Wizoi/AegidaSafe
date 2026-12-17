@@ -183,7 +183,7 @@ names; fewer, or no Domain column, leaves it out for that day. A short list only
 ## TA: trusted apps' links (findings #208)
 
 Kevin chose (Dec 17): RoboForm, a password manager, shows the sites Mom saved, and its notices kept raising look-alike warnings
-she said were fine. A short built-in list of trusted apps (`TrustedLinkApps`, only RoboForm today) gets no look-alike warning for a
+she said were fine. A short built-in list of trusted apps (`TrustedLinkApps`: RoboForm, and the other well-known password managers Bitwarden, 1Password, LastPass, Dashlane, Keeper and Proton Pass, added the same day whether or not Mom uses them) gets no look-alike warning for a
 name "This link is fine" could also cover (the brand written plainly, findings #156). The scam list still warns. Trusted only by
 package name and only when the Play Store installed it and asked for the install, so a copy from a file, another store or an app
 merely named RoboForm is checked as any app. Nothing is told to Mom or the guardian about the list itself; Kevin changes it in a
@@ -209,3 +209,4 @@ only: every other detector treats RoboForm as any app.
 | TA14 | Undo: Kevin takes RoboForm off the list in a release, or she reinstalls it from a file or another store | Look-alike warnings come back, as for any app; sites she said are fine stay on her list | The note, as for any app | | Invented apps | LinkDetectorTrustedAppsTest#theSameLinkInAnotherAppIsStillWarned; LinkDetectorTrustedAppsTest#roboFormOpenedFromAFileOrAnotherStoreIsNotTrusted | none | trusted-app-only-listed-packages; trusted-app-needs-play |
 | TA15 | A RoboForm look-alike warning was already open when the update arrives | It stays on Home until she taps Got it, like any link warning | Nothing new | | n/a | GAP | none | GAP |
 | TA16 | Must never: trust spreads past links (RoboForm turns on screen control, or floods her with ads) | "Was that you?" for screen control; the ads warning, as for any app | As for any app | | n/a | GAP | none | GAP |
+| TA17 | Another well-known password manager from Play (Bitwarden, 1Password, LastPass, Dashlane, Keeper, Proton Pass) shows a saved site | Nothing, as TA1; a scam-list link still warns | Nothing; the note for a scam link | Proton Pass from F-Droid is not listed | Package ids from each app's Play listing | LinkDetectorTrustedAppsTest#theOtherWellKnownPasswordManagersFromPlayAreTrustedToo | none | trusted-app-other-managers |

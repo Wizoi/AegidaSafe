@@ -90,4 +90,15 @@ class LinkDetectorTrustedAppsTest {
             problems("Your account https://paypal-help.com/account", aPlayApp(messages), pkg = messages),
         )
     }
+
+    @Test fun theOtherWellKnownPasswordManagersFromPlayAreTrustedToo() { // TA17
+        val managers = listOf(
+            "com.x8bit.bitwarden", "com.onepassword.android", "com.lastpass.lpandroid", "com.dashlane",
+            "com.callpod.android_apps.keeper", "proton.android.pass",
+        )
+        for (pkg in managers) {
+            assertEquals(pkg, emptyList<Any>(), problems("Log in to https://paypal-help.com/account", aPlayApp(pkg), pkg = pkg))
+            assertEquals(pkg, listOf(Problem.ScamLink to "evil.example"), problems("Log in to https://evil.example/login", aPlayApp(pkg), pkg = pkg))
+        }
+    }
 }
