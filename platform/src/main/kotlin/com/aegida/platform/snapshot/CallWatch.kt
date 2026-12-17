@@ -40,11 +40,9 @@ class CallWatch(private val context: Context, private val clock: Clock) {
     fun read(): CallState {
         // An unreadable mode is not a call ending: the noted times stay as they are.
         val mode = runCatching { context.getSystemService(AudioManager::class.java)?.mode }.getOrNull()
-            ?: return CallState(watching && wasInCall, startedAt.takeIf { watching }, endedAt.takeIf { watching })
-        val inCall = CallState.isCallMode(mode)
-        if (!watching) return CallState(inCall, null, null)
-        changed(inCall) // a change the listener has not delivered yet
-        return CallState(inCall, startedAt, endedAt)
+        if (mode != null && watching) changed(CallState.isCallMode(mode)) // a change the listener has not delivered yet
+        val inCall = if (mode == null) watching && wasInCall else CallState.isCallMode(mode)
+        return if (watching) CallState(inCall, startedAt, endedAt) else CallState(inCall, null, null)
     }
 
     /** The SIM card's and the current network's countries, two lower-case letters, or null when the phone says nothing (no permission). */
