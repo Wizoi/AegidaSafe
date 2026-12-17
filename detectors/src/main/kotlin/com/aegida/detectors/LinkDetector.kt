@@ -6,6 +6,7 @@ import com.aegida.core.model.Evidence
 import com.aegida.core.model.Finding
 import com.aegida.core.model.FindingKey
 import com.aegida.core.model.NotificationEvent
+import com.aegida.core.model.TrustedLinkApps
 import com.aegida.core.feed.ThreatFeed
 import com.aegida.core.text.Problem
 import com.aegida.core.url.Link
@@ -41,11 +42,15 @@ class LinkDetector @Inject constructor() : Detector {
         val prepared = listOf(event.title, event.text).flatMap { Links.findThorough(LinkText.prepare(it)) }
             .filter { it.raw.contains("://") || TopLevelDomains.isDomain(it.host.substringAfterLast('.')) }
         val links = (plain + prepared).distinctBy { it.host to it.path }
+        // A trusted app (RoboForm from Play) names her own saved sites (Kevin, Dec 17; rows TA1-TA9).
+        val trusted = TrustedLinkApps.trusts(input.snapshot.app(event.packageName))
         return links.mapNotNull { link ->
             val problem = when {
                 input.feed?.match(link) != null -> Problem.ScamLink
                 // She said this very site is fine (findings #155): no look-alike warning. The scam list above still warns.
                 link.host in input.allowedSites -> return@mapNotNull null
+                // Only a name "This link is fine" could also cover: another alphabet or swapped letters still warn (findings #156).
+                trusted && LinkSigns.namesBrandPlainly(link) -> return@mapNotNull null
                 looksAlike(link, input.feed) -> Problem.LookalikeLink
                 else -> return@mapNotNull null
             }
