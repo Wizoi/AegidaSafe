@@ -105,7 +105,6 @@ abstract class DetectorsModule {
     @Binds @IntoSet abstract fun newAppDetector(impl: com.aegida.detectors.NewAppDetector): Detector
     @Binds @IntoSet abstract fun remoteControlDetector(impl: com.aegida.detectors.RemoteControlDetector): Detector
     @Binds @IntoSet abstract fun stalkerwareDetector(impl: com.aegida.detectors.StalkerwareDetector): Detector
-    @Binds @IntoSet abstract fun signInDetector(impl: com.aegida.detectors.SignInDetector): Detector
 }
 
 /** Each of the store's tables, handed out as the port the rest of the app knows it by. */
@@ -122,4 +121,11 @@ object StoreModule {
     @Provides fun guardians(store: AegidaStore): GuardianSettings = store.guardians
     @Provides fun baselines(store: AegidaStore): com.aegida.core.store.BaselineStore = store.baselines
     @Provides fun feed(store: AegidaStore): FeedStore = store.feed
+}
+
+/** The detectors that look at a call as well as a notice (docs/scenarios/sign-in-requests.md); kept apart so each module stays small. */
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class CallDetectorsModule {
+    @Binds @IntoSet abstract fun signInDetector(impl: com.aegida.detectors.SignInDetector): Detector
 }

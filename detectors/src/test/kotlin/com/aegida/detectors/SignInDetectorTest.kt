@@ -28,10 +28,7 @@ class SignInDetectorTest {
         title: String = "T-Mobile",
         pkg: String = tLife,
         at: Instant = now,
-        channel: String? = "verification",
-        conversation: Boolean = false,
-        category: String? = null,
-    ) = NotificationEvent("0|$pkg|7|req|10000", pkg, channel, title, text, at, category = category, conversation = conversation)
+    ) = NotificationEvent("0|$pkg|7|req|10000", pkg, "verification", title, text, at)
 
     private fun problems(event: NotificationEvent, snapshot: Snapshot = phone(onACall)): List<Problem> =
         SignInDetector().evaluate(Fixtures.inputs(snapshot = snapshot, event = event)).map { it.key.problem }
@@ -135,13 +132,14 @@ class SignInDetectorTest {
         val asks = "Mom is this you trying to sign in to Netflix?"
         assertEquals(emptyList<Problem>(), problems(request(text = asks, pkg = sms)))
         assertEquals(emptyList<Problem>(), problems(request(text = asks, pkg = dialer)))
-        assertEquals(emptyList<Problem>(), problems(request(text = asks, pkg = "com.whatsapp", conversation = true)))
+        assertEquals(emptyList<Problem>(), problems(request(text = asks, pkg = "com.whatsapp").copy(conversation = true)))
         assertEquals(emptyList<Problem>(), problems(request(text = asks, pkg = com.aegida.core.model.Aegida.PACKAGE)))
-        assertEquals("tagged msg but not a chat: still checked", listOf(Problem.SignInDuringCall), problems(request(category = "msg")))
+        assertEquals("tagged msg but not a chat: still checked", listOf(Problem.SignInDuringCall), problems(request().copy(category = "msg")))
     }
 
     @Test fun aNewSignInNoticeThatAsksNothingIsLeftAlone() {
-        assertEquals(emptyList<Problem>(), problems(request(text = "New sign-in on Windows. If this was you, you don't need to do anything.", title = "Google")))
+        val report = "New sign-in on Windows. If this was you, you don't need to do anything."
+        assertEquals(emptyList<Problem>(), problems(request(text = report, title = "Google")))
     }
 
     @Test fun aLateRequestIsJudgedByWhenItWasPostedNotWhenItIsChecked() {
@@ -157,6 +155,6 @@ class SignInDetectorTest {
     }
 
     @Test fun aWebsiteNoticeIsLeftToTheWebsiteRules() {
-        assertEquals(emptyList<Problem>(), problems(request(pkg = "com.android.chrome", channel = "web:https://evil.example;1")))
+        assertEquals(emptyList<Problem>(), problems(request(pkg = "com.android.chrome").copy(channelId = "web:https://evil.example;1")))
     }
 }
