@@ -13,6 +13,10 @@ Written for someone auditing the code. Each statement is backed by a test or a g
 - Which app opens web links, texts and calls; which apps have notification access, screen control or device-admin rights;
   Private DNS; every installed app with its name, the store that installed it, the app that asked for the install (both stay on the phone) and (for apps that did not ship with the phone)
   its signing-certificate fingerprint. No app data, no contacts (if the owner chooses "Pick from my contacts" for the guardian's phone, Android lets Aegida read only that one number and name; Aegida keeps the number, and the name if it is used as the guardian's name, on the phone and never sends the number), no messages, no location, no microphone, no camera.
+- Whether a call is going on (the phone's sound mode, `AudioManager.getMode`, no permission) and, from Android 12, when the last call
+  started and ended, kept in memory only and never sent; never a number, a contact or who called. The two-letter country of the SIM
+  card and of the network the phone is on now (`TelephonyManager`, no permission), compared on the phone with a country a sign-in
+  request names, and never kept or sent (docs/scenarios/sign-in-requests.md).
 
 ## Stores on the phone
 In Aegida's private storage only (excluded from backup and phone-to-phone transfer): the owner's first name, the chosen safety
@@ -51,5 +55,9 @@ request; ntfy.sh only delivers it). Encrypted in transit: **yes** (HTTPS only, c
 | App activity → Other actions | notes report what she did ("confirmed the change", "hasn't dealt with a warning", "said an app is fine", "said a link is fine" (findings #155; the address masked), "picked a different guardian", and that the guardian's phone number was added, changed or taken out, never the number) |
 | Web browsing → Web browsing history | declared to be cautious: a note can carry a masked address (`pa*****.example`) |
 
-Fingerprint of what is sent: `f830ea815053d672` (`DataSafetyFormTest`). When the test fails, what a guardian can receive or the
+Sign-in requests (Dec 17, 2026): a note can say that a request to approve a sign-in came during a phone call, or named another
+country. It never names the app (an urgent kind, R17) and never carries the request's words, the country, a number, or anything about
+the call. **To confirm in Play Console** whether "during a phone call" needs a Calls entry (Kevin).
+
+Fingerprint of what is sent: `078bf5cc8d947cb8` (`DataSafetyFormTest`). When the test fails, what a guardian can receive or the
 hosts Aegida contacts changed: re-check the form in Play Console, update this section, then record the new fingerprint.

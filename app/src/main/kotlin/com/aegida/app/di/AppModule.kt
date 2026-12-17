@@ -76,8 +76,14 @@ abstract class AppModule {
             clock: Clock,
             oem: OemSource,
             binding: com.aegida.core.health.ListenerBinding,
+            calls: com.aegida.platform.snapshot.CallWatch,
         ): AndroidSnapshotter =
-            AndroidSnapshotter(context, clock, oem, ComponentName(context, AegidaListenerService::class.java), binding)
+            AndroidSnapshotter(context, clock, oem, ComponentName(context, AegidaListenerService::class.java), binding, calls)
+
+        /** One per process: it holds the last call's times in memory (docs/scenarios/sign-in-requests.md). */
+        @Provides @Singleton
+        fun callWatch(@ApplicationContext context: Context, clock: Clock): com.aegida.platform.snapshot.CallWatch =
+            com.aegida.platform.snapshot.CallWatch(context, clock)
 
         @Provides
         fun feedUpdater(http: HttpClient, store: FeedStore, clock: Clock): FeedUpdater =
@@ -99,6 +105,7 @@ abstract class DetectorsModule {
     @Binds @IntoSet abstract fun newAppDetector(impl: com.aegida.detectors.NewAppDetector): Detector
     @Binds @IntoSet abstract fun remoteControlDetector(impl: com.aegida.detectors.RemoteControlDetector): Detector
     @Binds @IntoSet abstract fun stalkerwareDetector(impl: com.aegida.detectors.StalkerwareDetector): Detector
+    @Binds @IntoSet abstract fun signInDetector(impl: com.aegida.detectors.SignInDetector): Detector
 }
 
 /** Each of the store's tables, handed out as the port the rest of the app knows it by. */

@@ -34,6 +34,8 @@ internal object WhatItIs {
         in SITE_KINDS -> listOfNotNull(siteLine(evidence[Evidence.SITE]))
         in LINK_KINDS -> listOfNotNull(cameFromApp(evidence[Evidence.APP_LABEL]) ?: Texts.Home.senderLine(evidence[Evidence.MESSAGE_TITLE]))
         Problem.NoisyApp -> listOfNotNull(cameFromApp(evidence[Evidence.APP_LABEL])) + facts(evidence, now, zone, locale)
+        // An urgent kind: the name is the app's own claim (#164), and never reaches the guardian (R17).
+        Problem.SignInDuringCall, Problem.SignInFromAbroad -> listOf(nameLine(problem, evidence[Evidence.APP_LABEL]))
         in APP_KINDS -> listOf(nameLine(problem, evidence[Evidence.APP_LABEL])) + facts(evidence, now, zone, locale)
         else -> emptyList()
     }

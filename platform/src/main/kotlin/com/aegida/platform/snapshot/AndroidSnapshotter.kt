@@ -31,6 +31,8 @@ class AndroidSnapshotter(
     private val oem: OemSource,
     private val listener: ComponentName,
     private val binding: ListenerBinding = ListenerBinding.None,
+    /** Calls and countries for the sign-in rule; null reads as no call and unknown countries (tests that do not look at them). */
+    private val calls: CallWatch? = null,
 ) : Snapshotter {
 
     /** One app list per snapshotter, so one 5-minute cache (R5). */
@@ -41,6 +43,7 @@ class AndroidSnapshotter(
 
     override fun take(alsoApps: Set<String>): Snapshot {
         val notifications = context.getSystemService(NotificationManager::class.java)
+        val countries = calls?.countries()
         val read = Snapshot(
             takenAt = clock.now(),
             privateDns = readPrivateDns(),
@@ -57,6 +60,9 @@ class AndroidSnapshotter(
             deviceAdmins = context.getSystemService(DevicePolicyManager::class.java)?.activeAdmins.orEmpty().map { it.packageName }.toSet(),
             listenerBound = binding.boundNow,
             aegidaUpdatedAt = runCatching { Instant.ofEpochMilli(context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime) }.getOrNull(),
+            call = calls?.read() ?: com.aegida.core.model.CallState.None,
+            simCountry = countries?.first,
+            networkCountry = countries?.second,
         )
         val wanted = alsoApps + setOfNotNull(read.browser, read.smsApp, read.dialerApp, read.assistant) +
             read.notificationListeners + read.accessibilityApps + read.deviceAdmins

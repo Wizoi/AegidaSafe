@@ -41,6 +41,11 @@ data class Snapshot(
     val listenerBound: Boolean = true,
     /** When Aegida was installed or last updated (PackageInfo.lastUpdateTime), or null if not read. */
     val aegidaUpdatedAt: Instant? = null,
+    /** Whether she is on a call, and the last call's times when Aegida saw them (sign-in requests, SI1-SI17). */
+    val call: CallState = CallState.None,
+    /** The country of her SIM card and of the network the phone is on now, two lower-case letters, or null when unreadable (SI5-SI8, SI31). */
+    val simCountry: String? = null,
+    val networkCountry: String? = null,
 ) {
     /** The app with [packageName] as Aegida read it, or null when it is not in the list. */
     fun app(packageName: String): InstalledApp? = apps.firstOrNull { it.packageName == packageName }

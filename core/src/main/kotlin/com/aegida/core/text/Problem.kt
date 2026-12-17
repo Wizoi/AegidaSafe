@@ -192,6 +192,27 @@ enum class Problem(
         whatHappened = "An app that can secretly spy was found",
         fix = Fix.Settings,
     ),
+    /**
+     * A request to approve a sign-in came while she was on a call or just after (docs/scenarios/sign-in-requests.md, Kevin Dec 17): a
+     * caller is talking her into it. Worded so it still reads right when shown late (SI16). Never quiet: each new one warns (SI15).
+     */
+    SignInDuringCall(
+        Severity.Urgent,
+        "A request to approve a sign-in came while you were on a call. Aegida hid it. Never approve a sign-in for a caller.",
+        "A request to approve a sign-in came to %1\$s's phone during a phone call. Aegida hid it and warned %1\$s. " +
+            "If you were helping %1\$s, that was you. If not, please call %1\$s: %1\$s may have approved it before the warning.",
+        whatHappened = "A sign-in request came during a call",
+        fix = Fix.Acknowledge,
+    ),
+    /** A request to approve a sign-in names a country that is not hers (SI5): someone abroad has her password. */
+    SignInFromAbroad(
+        Severity.Urgent,
+        "Someone in another country is trying to sign in to one of your apps. Aegida hid the request. Never approve it.",
+        "A request to approve a sign-in from another country came to %1\$s's phone. Aegida hid it and warned %1\$s. " +
+            "%1\$s's password for that app may be known; please help %1\$s change it.",
+        whatHappened = "A sign-in request came from another country",
+        fix = Fix.Acknowledge,
+    ),
     MissedCheck(Severity.Info, "Aegida missed its daily check.", null, whatHappened = "Aegida missed its daily check"),
     ListsOld(
         Severity.Info,
@@ -202,10 +223,13 @@ enum class Problem(
     ;
 
     /**
-     * Aegida hides the notification that caused it. Only website notifications: they are the fake virus
-     * pop-ups. A message with a scam link is left in place (it may be from family) and the owner gets a warning.
+     * Aegida hides the notification that caused it. Website notifications (the fake virus pop-ups) and sign-in requests near a call or
+     * from abroad. A message with a scam link is left in place (it may be from family) and the owner gets a warning.
      */
-    val hidesNotification: Boolean get() = this == SiteNotifications || this == SiteScaryNews || this == NewWebsiteNotifications
+    val hidesNotification: Boolean get() = this == SiteNotifications || this == SiteScaryNews || this == NewWebsiteNotifications || isSignIn
+
+    /** A request to approve a sign-in that Aegida hid (docs/scenarios/sign-in-requests.md). */
+    val isSignIn: Boolean get() = this == SignInDuringCall || this == SignInFromAbroad
 
     /**
      * The guardian is not told when it starts (it has no note of its own), only by the reminder for a warning still waiting after
