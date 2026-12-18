@@ -57,7 +57,8 @@ request; ntfy.sh only delivers it). Encrypted in transit: **yes** (HTTPS only, c
 
 Sign-in requests (Dec 17, 2026): a note can say that a request to approve a sign-in came during a phone call, or named another
 country. It never names the app (an urgent kind, R17) and never carries the request's words, the country, a number, or anything about
-the call. **To confirm in Play Console** whether "during a phone call" needs a Calls entry (Kevin).
+the call. **No Calls entry for now (Kevin, Dec 18):** Play's Calls type is the call log (numbers, times, length); Aegida reads only
+the phone's sound mode, keeps no call record, and the note says only that a call was going on. Revisit if Play asks.
 
 Fingerprint of what is sent: `078bf5cc8d947cb8` (`DataSafetyFormTest`). When the test fails, what a guardian can receive or the
 hosts Aegida contacts changed: re-check the form in Play Console, update this section, then record the new fingerprint.
