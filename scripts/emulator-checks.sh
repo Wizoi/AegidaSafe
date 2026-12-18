@@ -10,6 +10,7 @@
 #   scripts/emulator-checks.sh failures   offline daily job, and a phone that never runs its daily check (reads the app's database)
 #   scripts/emulator-checks.sh guardian-offline  a warning that cannot reach the guardian is kept, retried, then reported (offline: nothing is sent)
 #   scripts/emulator-checks.sh drift  access given to another app after setup is noticed, asked about, and cleared when removed (offline)
+#   scripts/emulator-checks.sh sign-in   a sign-in request during and just after a real emulator call is hidden and warned about; one with no call is left alone
 #   scripts/emulator-checks.sh new-apps  an app installed by hand and a remote-control app are noticed and cleared when removed (offline, fixture apps)
 #   scripts/emulator-checks.sh stalkerware  a known spying app is found with the live feed and cleared when removed (fixture app; offline after the feed is stored)
 #   scripts/emulator-checks.sh shots      light and dark screenshots at 100% and 200% font into build/emulator-shots
@@ -339,6 +340,42 @@ PYEOF
   sh_ am force-stop $PKG; sh_ am start -n "$PKG/.MainActivity" >/dev/null
   wait_for "the questions are gone" '[ -z "$(db_query "$Q_OPEN")" ]' 40
   have "com.aegida.app 1000 Drift:AccessibilityAdded" && no "the banners were cleared" || ok "the banners were cleared"
+
+  echo "$FAILS failed"; [ "$FAILS" = 0 ]
+  ;;
+sign-in)
+  # A sign-in request during a call (findings #206, docs/scenarios/sign-in-requests.md). The emulator's own phone line (`adb emu gsm`)
+  # makes a real call, so the phone's sound mode is read as it would be on a phone; the shell posts the requests. Starts from a cleared app.
+  FAILS=0
+  export JAVA_HOME="${JAVA_HOME:-/c/Program Files/Android/Android Studio/jbr}"; export ANDROID_SERIAL="$SERIAL"
+  ./gradlew.bat installDebug -PlocalBuild --console=plain 2>&1 | grep -q "BUILD SUCCESSFUL" || { echo "install failed"; exit 1; }
+  sh_ pm clear $PKG >/dev/null
+  sh_ pm grant $PKG android.permission.POST_NOTIFICATIONS
+  sh_ cmd notification allow_listener "$PKG/$PKG.AegidaListenerService" >/dev/null
+  sh_ am start -n "$PKG/.MainActivity" >/dev/null
+  trap 'adb emu gsm cancel 5550100 >/dev/null 2>&1' EXIT
+  wait_for "the 'Aegida is looking out for you' notice is up" 'have "com.aegida.app 1 null"'
+  BANNER="com.aegida.app 1000 SignIn:SignInDuringCall:com.android.shell"
+
+  echo "-- her own sign-in, no call (SI3): left alone"
+  post "Is this you signing in?" own1 "Tap Yes to approve"; sleep 6
+  have "com.android.shell 2020 own1" && ok "the request stays" || no "the request stays"
+  have "SignIn:" && no "no sign-in warning without a call" || ok "no sign-in warning without a call"
+
+  echo "-- a call rings, she answers, and a request comes during it (SI1)"
+  adb emu gsm call 5550100 >/dev/null; sleep 4
+  adb emu gsm accept 5550100 >/dev/null; sleep 4
+  echo "   sound mode: $(sh_ dumpsys audio | grep -m1 -oE 'mode = [A-Z_]+|Audio mode: *[A-Z_]+')"
+  post "Is this you signing in?" during1 "Tap Yes to approve"
+  wait_for "she gets the urgent warning" "have \"$BANNER\"" 15
+  have "com.android.shell 2020 during1" && no "the request is hidden" || ok "the request is hidden"
+
+  echo "-- the call ends and a request comes a minute later (SI2)"
+  adb emu gsm cancel 5550100 >/dev/null; sleep 4
+  post "Approve sign-in request?" after1 "Someone is trying to sign in. Tap to approve"
+  sleep 8
+  have "com.android.shell 2020 after1" && no "the request just after the call is hidden" || ok "the request just after the call is hidden"
+  have "$BANNER" && ok "the warning is still up" || no "the warning is still up"
 
   echo "$FAILS failed"; [ "$FAILS" = 0 ]
   ;;
