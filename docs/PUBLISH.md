@@ -46,18 +46,15 @@ no launcher icon.
 6. **Ask Kevin**, then upload:
    ```powershell
    $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
-   ./gradlew publishReleaseBundle                      # sign, bundle, notes, upload to internal
+   ./gradlew publishReleaseBundle                      # sign, bundle, notes, upload straight to production
    ./gradlew publishListing                            # text, images and notes only, no new build
-   ./gradlew promoteArtifact --from-track internal --promote-track alpha   # same build, no new versionCode
-   ./gradlew promoteArtifact --from-track internal --promote-track production   # public since 0.4.4; releases go straight to production (Kevin, Nov 24)
    ```
-   While the app is still a draft in the Console (forms not all done), Play only accepts **draft** releases outside the internal track:
-   add `--release-status draft` to `promoteArtifact` (`./gradlew :app:promoteReleaseArtifact --from-track internal --promote-track alpha --release-status draft`),
-   then finish and send it for review in the Console (Oct 9, versionCode 2: "Only releases with status draft may be created on draft app").
-   `publishReleaseBundle` always uploads a new bundle and needs a never-used versionCode. To move a build Play already has to
-   another track, use `promoteArtifact`. Do not add `--release-status draft` unless Play rejects with "draft app".
-7. Install from the opt-in link on the Pixel (uninstall any `-local` build first: different signature) and update from Play to
-   check the update path. Add what you see to `findings.md`.
+   Releases go to **production only** (Kevin, Dec 18): internal, alpha, open testing (beta) and External Testing are all paused, so
+   the plugin's default track is `production`. `publishReleaseBundle` always uploads a new bundle and needs a never-used versionCode.
+   Play reviews the release before it reaches anyone; check Publishing overview in the Console for "Changes in review".
+7. Check the device side **before** step 6: the emulator release walk and Kevin's Pixel with the `-PlocalBuild` build (there is
+   no test track to install from). After release, update the Pixel from Play to check the update path. Add what you see to
+   `findings.md`.
 
 Play also refuses to save any listing change without a contact email ("This app does not have a contact email address set"); it lives in
 `app/src/main/play/contact-email.txt` and is uploaded with the app details. A bare `BUILD SUCCESSFUL` from `publishReleaseListing` can mean an
@@ -79,6 +76,10 @@ release over it, then force the jobs (`adb shell cmd jobscheduler run -f com.aeg
 release (finding #204: R8 strict mode broke WorkManager in the AGP 9 release build).
 
 ## Track notes
+- **All testing tracks are paused (Dec 18, Kevin: "a production app now").** Internal (last 0.4.8), alpha (0.4.7), open testing
+  (beta, 0.4.4) and External Testing (0.4.6) are paused; External Testing's Google Group was removed. Play does not let you delete
+  a testing track (a custom closed track can only be renamed), so paused with no testers is as far as it goes. Resuming one needs
+  Kevin's yes and a new release on it (a paused track still holds an old build).
 - Internal, closed (alpha), open (beta) and production are tracks of one app: the same signing key, so a tester moves between them
   with an in-place update. A tester cannot go to a lower versionCode without uninstalling.
 - A personal Play account made after Nov 2023 needs a closed test with 12 opted-in testers for 14 days before it can ask for

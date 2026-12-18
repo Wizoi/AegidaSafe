@@ -144,7 +144,8 @@ play {
         layout.file(providers.gradleProperty("AEGIDA_PLAY_SERVICE_ACCOUNT").map { file(it) }.orElse(rootProject.file("play-service-account.json"))),
     )
     defaultToAppBundles.set(true)
-    track.set("internal")
+    // Production only: every testing track is paused (Kevin, Dec 18), so a new bundle goes straight to the public app.
+    track.set("production")
 }
 
 // PlayListingTest reads the store listing and this file straight from disk, so Gradle must know a change to
