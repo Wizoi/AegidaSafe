@@ -1,7 +1,9 @@
 package com.aegida.detectors
 
 import com.aegida.core.feed.ThreatFeed
+import com.aegida.core.model.Baseline
 import com.aegida.core.model.InstalledApp
+import com.aegida.core.notice.NoticeRow
 import com.aegida.core.model.NotificationEvent
 import com.aegida.core.text.Problem
 import com.aegida.detectors.Fixtures.inputs
@@ -13,6 +15,7 @@ import com.aegida.testkit.anApp
 import com.aegida.testkit.anAppOpenedFromAFile
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.time.Duration
 
 /**
  * The trusted-app rows TA1-TA9 of docs/scenarios/scam-texts.md (Kevin, Dec 17): RoboForm, a password manager, names the sites she
@@ -100,5 +103,18 @@ class LinkDetectorTrustedAppsTest {
             assertEquals(pkg, emptyList<Any>(), problems("Log in to https://paypal-help.com/account", aPlayApp(pkg), pkg = pkg))
             assertEquals(pkg, listOf(Problem.ScamLink to "evil.example"), problems("Log in to https://evil.example/login", aPlayApp(pkg), pkg = pkg))
         }
+    }
+
+    /** TA16, must never: the trust covers link checks only. RoboForm turning on screen control, or flooding her with ads, is judged as for any app. */
+    @Test fun aTrustedAppStillGetsTheScreenControlQuestionAndTheAdsWarning() {
+        val atSetup = snapshot()
+        val phone = atSetup.copy(apps = listOf(aPlayApp(roboform)), accessibilityApps = setOf(roboform))
+        val drift = DriftDetector().evaluate(inputs(snapshot = phone).copy(baseline = Baseline.of(atSetup)))
+        assertEquals(listOf(Problem.AccessibilityAdded to roboform), drift.map { it.key.problem to it.key.subject })
+
+        val ad = notice(roboform, "File converter is ready! Convert").copy(importance = 4)
+        val counted = (1..3).map { NoticeRow(now.minus(Duration.ofMinutes(10L * it)), 3) }
+        val ads = NoisyAppDetector().evaluate(inputs(snapshot = phone, event = ad).copy(notices = counted))
+        assertEquals(listOf(Problem.NoisyApp to roboform), ads.map { it.key.problem to it.key.subject })
     }
 }
