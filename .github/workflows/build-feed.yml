@@ -52,8 +52,22 @@ jobs:
         run: |
           mkdir -p lists
           base=https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master
-          curl -fsSL --retry 3 -o lists/phishing-domains.txt "$base/phishing-domains-ACTIVE.txt"
-          curl -fsSL --retry 3 -o lists/phishing-links.txt "$base/phishing-links-ACTIVE.txt"
+          # Since Dec 21 each list is a folder of numbered parts named in a manifest (findings #210). Every part the manifest
+          # names is joined once, in its order; an empty manifest or an odd part name stops the build.
+          fetch_list() {
+            curl -fsSL --retry 3 -o "lists/$1.manifest" "$base/$1/$1.manifest.txt"
+            parts=$(tr -d '\r' < "lists/$1.manifest" | grep -v '^[[:space:]]*$' | awk '!seen[$0]++')
+            [ -n "$parts" ] || { echo "::error::the $1 manifest names no parts"; exit 1; }
+            : > "$2"
+            for part in $parts; do
+              case "$part" in *[!A-Za-z0-9._-]*) echo "::error::odd part name in the $1 manifest: $part"; exit 1;; esac
+              curl -fsSL --retry 3 "$base/$1/$part" >> "$2"
+              echo >> "$2"
+            done
+            echo "$1: $(echo $parts | wc -w) part(s)"
+          }
+          fetch_list phishing-domains-ACTIVE lists/phishing-domains.txt
+          fetch_list phishing-links-ACTIVE lists/phishing-links.txt
           wc -l lists/*.txt
           # Echap's spying-app indicators (CC BY 4.0, attribution in the feed's NOTICE.txt).
           curl -fsSL --retry 3 -o lists/echap-ioc.yaml https://raw.githubusercontent.com/AssoEchap/stalkerware-indicators/master/ioc.yaml
