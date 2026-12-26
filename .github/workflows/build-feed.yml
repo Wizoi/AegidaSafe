@@ -67,7 +67,10 @@ jobs:
             echo "$1: $(echo $parts | wc -w) part(s)"
           }
           fetch_list phishing-domains-ACTIVE lists/phishing-domains.txt
-          fetch_list phishing-links-ACTIVE lists/phishing-links.txt
+          # Links: the project's full list, not only the ones it found live today (Kevin, Dec 26; findings #210). Its active list
+          # fell from about 789,000 to 61,000 on Dec 21, and the shrink check on CI and on every phone refuses a feed half the size
+          # of the one in use. A URL entry matches only that exact page, so a link that is no longer live costs almost nothing.
+          curl -fsSL --retry 3 --max-time 600 -o lists/phishing-links.txt https://phish.co.za/latest/ALL-phishing-links.lst
           wc -l lists/*.txt
           # Echap's spying-app indicators (CC BY 4.0, attribution in the feed's NOTICE.txt).
           curl -fsSL --retry 3 -o lists/echap-ioc.yaml https://raw.githubusercontent.com/AssoEchap/stalkerware-indicators/master/ioc.yaml
