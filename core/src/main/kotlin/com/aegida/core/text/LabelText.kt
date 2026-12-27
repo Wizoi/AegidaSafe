@@ -35,6 +35,28 @@ internal object LabelText {
             Texts.Home.CONFIRM_LABEL_MAX,
         )
 
+    /**
+     * [text] as it may be sent with the Share button (findings #214, Kevin, Dec 26): every word as History shows it, but no address an app
+     * could turn into a link or a preview. A dot, or a dot look-alike, followed by anything but a space, the end, or punctuation becomes
+     * "[.]" (Linkify reads almost any letter, mark or symbol as part of an address), and "://" becomes "[:]//". Nothing is removed, so a
+     * right-to-left label keeps the isolates around it. Prices and version numbers change too ("$1[.]99"): a bare IP address is a link.
+     */
+    fun notTappable(text: String): String {
+        val out = StringBuilder(text.length + EXTRA_ROOM)
+        val unschemed = text.replace("://", "[:]//")
+        var i = 0
+        while (i < unschemed.length) {
+            val cp = unschemed.codePointAt(i)
+            i += Character.charCount(cp)
+            val endsWord = i >= unschemed.length || unschemed.codePointAt(i).let { Character.isWhitespace(it) || Character.isSpaceChar(it) || it in WORD_END }
+            if (LinkText.isDot(cp) && !endsWord) out.append("[.]") else out.appendCodePoint(cp)
+        }
+        return out.toString()
+    }
+
+    private const val EXTRA_ROOM = 16
+    private val WORD_END = ".,;:!?'\"()[]{}<>”’»…".codePoints().toArray().toSet()
+
     fun cleanLabel(raw: String, max: Int): String {
         val spaced = StringBuilder()
         var i = 0

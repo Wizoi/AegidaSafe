@@ -14,6 +14,10 @@ object TimeText {
     fun time(at: Instant, zone: ZoneId, locale: Locale): String =
         DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(at.atZone(zone))
 
+    /** "Dec 26, 2026, 10:42 AM": the date and time a History line is shared with (findings #214). */
+    fun dateTime(at: Instant, zone: ZoneId, locale: Locale): String =
+        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(locale).format(at.atZone(zone))
+
     fun date(date: LocalDate, locale: Locale): String =
         DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale).format(date)
 

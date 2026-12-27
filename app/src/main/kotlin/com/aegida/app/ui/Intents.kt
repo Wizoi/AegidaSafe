@@ -29,6 +29,11 @@ internal fun Context.openNetworkSettingsWithHost() {
     startSafely(FixActions.networkSettings())
 }
 
+/** The phone's own Share list with [text]; she picks who gets it, or backs out and nothing is sent (findings #214). */
+internal fun Context.shareText(text: String) {
+    startSafely(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
+}
+
 internal fun Context.openNotificationSettings() {
     startSafely(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
 }

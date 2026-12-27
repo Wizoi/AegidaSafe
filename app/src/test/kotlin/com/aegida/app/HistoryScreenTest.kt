@@ -6,7 +6,11 @@ import com.aegida.core.text.Texts
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import java.time.Duration
 
@@ -75,6 +79,27 @@ class HistoryScreenTest(dark: Boolean, fontScale: Float) : ScreenTestBase(dark, 
         }
         val linkTime = bounds(com.aegida.app.ui.TimeText.time(linkAt, zone, locale))
         org.junit.Assert.assertTrue("the time is above the words, not beside them", linkTime.bottom <= wordsBox.top)
+    }
+
+    /**
+     * SH1, SH8, SH9, SH15, SH17 (findings #214, Kevin, Dec 26): each line has a Share button, told apart by its title, that opens the phone's
+     * Share list with the line's words, the address written so no app can make it a link; her own screen still shows the whole address.
+     */
+    @Test fun shareOpensThePhonesShareListWithTheLineAndAnAddressThatCannotBeTapped() {
+        val title = "A message had a scam link"
+        val row = HistoryRow(now.minus(Duration.ofMinutes(10)), title, "You were warned.", handled = false, facts = "The link went to www.amazon.com.")
+        show { HistoryScreen(listOf(row), picture, now, zone, locale) }
+        reachable("The link went to www.amazon.com.")
+        compose.onNodeWithContentDescription(com.aegida.core.text.ShareText.BUTTON_FOR.format(title)).scrollIfInsideScroller().assertIsDisplayed()
+            .assertHeightIsAtLeast(48.dp).performClick()
+        val started = org.robolectric.Shadows.shadowOf(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>())
+            .nextStartedActivity
+        org.junit.Assert.assertEquals(android.content.Intent.ACTION_CHOOSER, started.action)
+        @Suppress("DEPRECATION")
+        val send = started.getParcelableExtra<android.content.Intent>(android.content.Intent.EXTRA_INTENT)!!
+        val text = send.getStringExtra(android.content.Intent.EXTRA_TEXT)!!
+        org.junit.Assert.assertTrue(text, text.startsWith(com.aegida.core.text.ShareText.FROM.substringBefore("%s")))
+        org.junit.Assert.assertTrue(text, "The link went to www[.]amazon[.]com." in text && "You were warned." in text)
     }
 
     private fun bounds(text: String) = compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot

@@ -24,6 +24,9 @@ object LinkText {
         return out.toString()
     }
 
+    /** A full stop or one of the characters a browser reads as one (findings #101, #102). */
+    fun isDot(cp: Int): Boolean = cp == '.'.code || cp in DOT_LOOK_ALIKES
+
     /** Default-ignorable code points a browser drops from an address (Unicode's list, beyond the format characters). */
     private fun isIgnoredByBrowsers(cp: Int): Boolean =
         cp == COMBINING_GRAPHEME_JOINER || cp in HANGUL_FILLERS || cp in KHMER_INHERENT_VOWELS || cp in MONGOLIAN_SELECTORS ||

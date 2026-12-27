@@ -1,23 +1,29 @@
 package com.aegida.app.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.aegida.core.alert.HistoryRow
+import com.aegida.core.alert.HistoryShare
 import com.aegida.core.text.DayLabel
+import com.aegida.core.text.ShareText
 import com.aegida.core.text.Texts
 import java.time.Instant
 import java.time.ZoneId
@@ -66,7 +72,20 @@ private fun HistoryLine(row: HistoryRow, zone: ZoneId, locale: Locale) {
                 Text(TimeText.time(row.at, zone, locale), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 row.facts?.let { Text(it, style = MaterialTheme.typography.bodyLarge) } // what it was (Kevin, Oct 10)
                 Text(row.detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                ShareButton(row, zone, locale)
             }
         }
     }
+}
+
+/** Sends the line through the phone's Share list, with addresses that cannot be tapped (findings #214, Kevin, Dec 26). Small, under the words. */
+@Composable
+private fun ShareButton(row: HistoryRow, zone: ZoneId, locale: Locale) {
+    val context = LocalContext.current
+    OutlinedButton(
+        onClick = { context.shareText(HistoryShare.of(row, TimeText.dateTime(row.at, zone, locale))) },
+        modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = ShareText.BUTTON_FOR.format(row.title) },
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+    ) { Text(ShareText.BUTTON, style = MaterialTheme.typography.labelLarge) }
 }
