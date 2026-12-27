@@ -61,10 +61,12 @@ private fun HistoryLine(row: HistoryRow, zone: ZoneId, locale: Locale) {
             HandledDot(row.handled, Modifier.padding(top = 6.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(row.title, style = MaterialTheme.typography.titleMedium)
+                // On its own line, not a column on the right: at her large font that column took a third of the card down the whole
+                // line and left the words one or two to a line (findings #211).
+                Text(TimeText.time(row.at, zone, locale), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 row.facts?.let { Text(it, style = MaterialTheme.typography.bodyLarge) } // what it was (Kevin, Oct 10)
                 Text(row.detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(TimeText.time(row.at, zone, locale), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
