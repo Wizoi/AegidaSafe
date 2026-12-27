@@ -53,13 +53,15 @@ class Evaluator @Inject constructor(
         } else {
             emptyList()
         }
+        val open = findings?.open().orEmpty()
         val allowed = allowList.all()
         val allowedApps = allowed.filter { it.problem == Problem.NoisyApp }.map { it.subject }.toSet()
         val input = memory.inputs(snapshot, started, event, recent, allowedApps).copy(
             allowedSites = allowed.filter { it.problem == Problem.LookalikeLink }.map { it.subject }.toSet(),
             bootedAt = clock.bootedAt(),
             processStartedAt = clock.processStartedAt(),
-            openBefore = findings?.open().orEmpty().map { it.key.problem }.toSet(),
+            openBefore = open.map { it.key.problem }.toSet(),
+            openLinkWarnings = open.filter { it.key.detectorId == DetectorId.Link },
         )
         val findings = detectors.sortedBy { it.id }.flatMap { it.evaluate(input) }.distinctBy { it.key }
         memory.record(CheckRun(trigger, started, clock.now()))

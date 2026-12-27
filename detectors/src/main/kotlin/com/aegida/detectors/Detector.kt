@@ -45,4 +45,6 @@ data class Inputs(
     val openBefore: Set<com.aegida.core.text.Problem> = emptySet(),
     /** Websites (exact names) the owner said are fine on a look-alike link warning, so no look-alike warning for them (findings #155). */
     val allowedSites: Set<String> = emptySet(),
+    /** Link warnings still open (not yet seen), so a notice's one warning goes to a link not already warned about (findings #213). */
+    val openLinkWarnings: List<com.aegida.core.model.Finding> = emptyList(),
 )

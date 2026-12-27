@@ -35,16 +35,10 @@ class LinkDetector @Inject constructor() : Detector {
         event.packageName == Aegida.PACKAGE || event.channelId?.startsWith(PopupSpamDetector.SITE_CHANNEL_PREFIX) == true
 
     private fun findingsIn(event: NotificationEvent, input: Inputs): List<Finding> {
-        // The links in the text as written are checked as always. Links that only appear once odd dots, invisible characters or a
-        // broken fragment are dealt with (findings #104) count only with a real ending or a scheme, so Japanese full stops and
-        // middle dots between ordinary words never make a "link" (findings #105).
-        val plain = Links.extractParts(event.title, event.text)
-        val prepared = listOf(event.title, event.text).flatMap { Links.findThorough(LinkText.prepare(it)) }
-            .filter { it.raw.contains("://") || TopLevelDomains.isDomain(it.host.substringAfterLast('.')) }
-        val links = (plain + prepared).distinctBy { it.host to it.path }
+        val links = linksIn(event.title, event.text)
         // A trusted app (RoboForm from Play) names her own saved sites (Kevin, Dec 17; rows TA1-TA17).
         val trusted = TrustedLinkApps.trusts(input.snapshot.app(event.packageName))
-        return links.mapNotNull { link ->
+        val found = links.mapNotNull { link ->
             val problem = when {
                 input.feed?.match(link) != null -> Problem.ScamLink
                 // She said this very site is fine (findings #155): no look-alike warning. The scam list above still warns.
@@ -72,6 +66,31 @@ class LinkDetector @Inject constructor() : Detector {
                 input.now,
             )
         }
+        // One notice is one new warning, and one note to the guardian (findings #213, Kevin, Dec 27): its worst link not already warned
+        // about, a scam-list one before a look-alike, then the first found. A chat posts the whole conversation as one notice, so a
+        // new bad link in a later text still warns. Links already warned about come back as they are (the pipeline only notes them
+        // as seen again); the others still show as "(link)" in its words.
+        // A link that was in the copy of this same notice that raised an open warning had its turn then, so the same text coming back
+        // never warns about its second link. (That copy keeps the first 200 characters: a link further on may warn once more.)
+        val openSites = input.openLinkWarnings.map { it.key.subject }.toSet()
+        val hadItsTurn = input.openLinkWarnings.filter { it.evidence[Evidence.NOTIFICATION_KEY] == event.key }
+            .flatMap { linksIn(it.evidence[Evidence.MESSAGE_TITLE].orEmpty(), it.evidence[Evidence.MESSAGE_TEXT].orEmpty()) }
+            .map { it.host }.toSet()
+        val already = found.filter { it.key.subject in openSites }
+        val fresh = found.filter { it.key.subject !in openSites && it.key.subject !in hadItsTurn }
+        return already + listOfNotNull(fresh.firstOrNull { it.key.problem == Problem.ScamLink } ?: fresh.firstOrNull())
+    }
+
+    /**
+     * The links in a notice's title and text, in that order. The links in the text as written are checked as always. Links that only
+     * appear once odd dots, invisible characters or a broken fragment are dealt with (findings #104) count only with a real ending or a
+     * scheme, so Japanese full stops and middle dots between ordinary words never make a "link" (findings #105).
+     */
+    private fun linksIn(title: String, text: String): List<Link> {
+        val plain = Links.extractParts(title, text)
+        val prepared = listOf(title, text).flatMap { Links.findThorough(LinkText.prepare(it)) }
+            .filter { it.raw.contains("://") || TopLevelDomains.isDomain(it.host.substringAfterLast('.')) }
+        return (plain + prepared).distinctBy { it.host to it.path }
     }
 
     /**
