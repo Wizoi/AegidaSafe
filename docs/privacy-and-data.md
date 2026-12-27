@@ -7,7 +7,7 @@ Written for someone auditing the code. Each statement is backed by a test or a g
 - Notifications other apps post (through Android's notification access, which the owner grants). The title and text are
   looked at for links, fake-warning patterns and ads, and are **never sent**. For a scam message or a website pop-up the
   sender, the first 200 characters and the time are kept with the warning until she taps Got it; History keeps a short line
-  (app, sender, a few words with links taken out, the address) for 90 days, on the phone only. For apps that send ads as
+  (app, sender, a few words with links taken out, the address) for 90 days, on the phone only. Its Share button (0.4.9, findings #214) hands one line to the phone's own Share list only when she taps it and picks an app; Aegida sends nothing itself and gets nothing back, so Data safety does not change (a user choosing to share with an app of her choice is not collection by the developer). Addresses in it are written with [.]. For apps that send ads as
   notices, the time and a count of ad signs per notice are kept for a week, and one example title (up to 200 characters)
   is kept until the owner has seen it.
 - Which app opens web links, texts and calls; which apps have notification access, screen control or device-admin rights;

@@ -299,7 +299,7 @@
 <div id="detailed-view">
 
   <h1>How Aegida (AY-gih-dah) works, in detail</h1>
-  <p class="lead">For readers who want to check the mechanism. This page describes Aegida 0.4.8 and was checked against the app's code. Where something has not been tested on a real device, it says so.</p>
+  <p class="lead">For readers who want to check the mechanism. This page describes Aegida 0.4.9 and was checked against the app's code. Where something has not been tested on a real device, it says so.</p>
 
   <h2>In two lines</h2>
   <p>Aegida reads the title and text of notifications through Android's notification-access service, checks them on the phone against fixed rules and a signed list of known bad hosts, and tells the owner in plain words. If the owner turned it on, it sends one fixed sentence to one chosen person through ntfy.sh.</p>
@@ -337,7 +337,7 @@
   <ol>
     <li><b>Read.</b> Android's notification-access service gives Aegida the title and text of every notification another app posts. Each part is cut at 4,096 characters, so a link beyond that is not seen. Aegida's own notifications are skipped.</li>
     <li><b>Check.</b> Nine detectors run on every check, one after another, so two triggers cannot overlap. Checks run when a notification arrives, when the listener reconnects, whenever the app is opened, and from a daily background job (every 24 hours, with up to 6 hours of flexibility).</li>
-    <li><b>Record.</b> A finding keeps the host, package, channel, app label and notification key. For a scam message or a website pop-up it also keeps who it was from, the first 200 characters of what it said and when, so the warning can say what it was. That is cleared when the owner taps "Got it". History keeps a short line about each alert for 90 days on the phone, unmasked: the app, the sender, a few words with links taken out, and the link's or website's address in full. None of it is ever sent; only the guardian's note is masked.</li>
+    <li><b>Record.</b> A finding keeps the host, package, channel, app label and notification key. For a scam message or a website pop-up it also keeps who it was from, the first 200 characters of what it said and when, so the warning can say what it was. That is cleared when the owner taps "Got it". History keeps a short line about each alert for 90 days on the phone, unmasked: the app, the sender, a few words with links taken out, and the link's or website's address in full. Aegida never sends it; only the guardian's note is masked. Each line has a Share button: only if the owner taps it and picks an app in the phone's own Share list does that line go out, through that app, with every address written with [.] (www[.]example[.]com) so it cannot be tapped.</li>
     <li><b>Tell.</b> The owner sees a banner and the Home screen. Only website pop-ups are hidden; a message with a scam link is left in place, because it may come from family.</li>
     <li><b>Optionally tell one person.</b> See "What leaves the phone" below.</li>
   </ol>
@@ -387,7 +387,7 @@
   <ul>
     <li><b>Format.</b> A file of sorted 8-byte values. A host is hashed as the host, a link as host plus path without a trailing slash, an app as <code>pkg:</code> plus its lower-case package name, and a certificate as <code>cert:</code> plus its lower-case SHA-1. A lookup is a binary search. A match shows that something matched, not which entry. The live file is about 9 MB.</li>
     <li><b>Rules before it replaces the old lists.</b> At least 1,000 host and link entries; no more than 100,000 package or certificate entries; not dated more than an hour ahead; strictly newer than the stored lists; host and link count at least half of the stored count; and the file is rejected over 32 MiB. The new file is written to a temporary file and renamed, so a failure never leaves half a list.</li>
-    <li><b>Left out on purpose.</b> About 45 shared hosts (such as <code>github.io</code> and <code>bit.ly</code>) are dropped from the host list so one bad page does not block a whole site; those can match only by exact link.</li>
+    <li><b>Left out on purpose.</b> About 45 shared hosts (such as <code>github.io</code> and <code>bit.ly</code>) are dropped from the host list so one bad page does not block a whole site; those can match only by exact link. A link entry that is only the front page of one of the 10,000 most-linked sites (or its www, m or mobile name) is left out too, after the list once held www.amazon.com.</li>
     <li><b>Staleness.</b> "Lists old" means the file's own build date is more than three days old, not the last download. Home then says it could not check, instead of "No known problems found".</li>
   </ul>
 
@@ -405,7 +405,7 @@
     <li><b>"Hasn't checked in".</b> After every daily check Aegida re-arms one delayed message (two days) under the same sequence id, which replaces the waiting one. If the phone stays silent for about two days, ntfy delivers it. Turning alerts off cancels it with one request (repeated daily until it succeeds, then nothing while alerts stay off).</li>
     <li><b>Repeats.</b> For non-urgent kinds, the guardian is told again only after 24 hours, then 48, 96, and 7 days, if the same kind keeps coming back. Urgent kinds are never held back. A warning still open after a day gets one reminder. After a guardian change, earlier history does not count for the new guardian.</li>
     <li><b>Offline.</b> A note that cannot be sent is queued and retried after every check (15 minutes, doubling, up to 6 hours), and given up after 7 days, which History says. Messages for a replaced guardian are dropped.</li>
-    <li><b>Never leaves the phone.</b> The text of notifications, contacts, texts, calls, location, microphone, camera, the list of installed apps, and the findings. There is no analytics, crash-reporting or advertising code: the app's libraries are Jetpack Compose, Hilt, Room, WorkManager, OkHttp and kotlinx.serialization.</li>
+    <li><b>Never leaves the phone.</b> The text of notifications, contacts, texts, calls, location, microphone, camera, the list of installed apps, and the findings, unless the owner chooses to share a History line (above). There is no analytics, crash-reporting or advertising code: the app's libraries are Jetpack Compose, Hilt, Room, WorkManager, OkHttp and kotlinx.serialization.</li>
     <li><b>Things the owner said are fine.</b> "This app is fine" puts the app on a list in My settings with a "Warn me again" button; the guardian is told each time. Only apps that send ads as notices can be put on it, never a spying or remote-control app. "This link is fine" on a look-alike link warning puts that exact website name on the same list, and the guardian gets its masked address. A link on the scam list, a name with letters from another alphabet, or a brand spelled with a number or swapped letters (paypa1) never offers it, and a website on the list that later turns up on the scam list is still warned about.</li>
     <li><b>Stored on the phone.</b> The owner's name and picture, the guardian's name, email and phone number, the topic, a baseline of the phone from when setup ended, findings, 90 days of history, the queue, and the downloaded lists, in the app's private storage. It is excluded from cloud backup and phone-to-phone transfer. It is not encrypted by Aegida beyond what Android itself does for app storage.</li>
   </ul>
@@ -510,7 +510,7 @@
 </main>
 
 <footer>
-  <p>This page describes Aegida 0.4.8. Updated December 17, 2026.</p>
+  <p>This page describes Aegida 0.4.9. Updated December 26, 2026.</p>
   <p>Questions: <a href="mailto:kidzi+aegida@idzifamily.com">kidzi+aegida@idzifamily.com</a> &middot; <a href="privacy.html">Privacy policy</a></p>
 </footer>
 
