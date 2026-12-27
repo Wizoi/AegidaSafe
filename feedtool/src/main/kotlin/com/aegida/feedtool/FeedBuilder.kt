@@ -19,6 +19,8 @@ data class BuildReport(
     val popularEntries: Int = 0,
     /** Popular domains the look-alike rule flags that are not on [FeedBuilder.REVIEWED_BRAND_SITES] (findings #157). */
     val popularLookalikesLeftOut: List<String> = emptyList(),
+    /** Link entries that were a popular site's bare front page, as host names (findings #209). */
+    val popularFrontPagesLeftOut: List<String> = emptyList(),
 ) {
     /**
      * Scam entries only. The popular sites are host entries too, so the phone's "too small" check alone would pass a feed whose
@@ -84,17 +86,11 @@ object FeedBuilder {
             }
         }
 
-        val urls = HashSet<String>()
-        fun addUrls(text: String): Int {
-            var count = 0
-            lines(text).forEach { line ->
-                val link = if (line.startsWith("http://", true) || line.startsWith("https://", true)) Links.parse(line) else null
-                if (link == null) unparseable++ else { urls += link.urlKey; count++ }
-            }
-            return count
-        }
-        val linkCount = addUrls(phishingLinks)
-        val urlhausCount = urlhaus?.let(::addUrls)
+        val links = LinkLines(popular?.domains.orEmpty())
+        val linkCount = links.add(phishingLinks)
+        val urlhausCount = urlhaus?.let(links::add)
+        unparseable += links.unparseable
+        val urls = links.urls
 
         val sources = listOfNotNull(
             FeedSource("Phishing.Database domains", PHISHING_DATABASE_LICENCE, domainCount),
@@ -109,9 +105,34 @@ object FeedBuilder {
         )
         val report = BuildReport(
             feed.hostCount, feed.urlCount, dropped.toList(), unparseable, feed.packageCount, feed.certificateCount,
-            popular?.domains.orEmpty().size, popular?.lookalikesLeftOut.orEmpty(),
+            popular?.domains.orEmpty().size, popular?.lookalikesLeftOut.orEmpty(), links.frontPagesLeftOut.toList(),
         )
         return feed to report
+    }
+
+    /** Link lines read into URL entries, from Phishing.Database and URLhaus alike. */
+    private class LinkLines(popular: List<String>) {
+        val urls = HashSet<String>()
+        val frontPagesLeftOut = sortedSetOf<String>()
+        var unparseable = 0
+        private val frontPages = popular.flatMap { site -> listOf("", "www.", "m.", "mobile.").map { it + site } }.toHashSet()
+
+        /** Reads [text]; returns how many lines went in. */
+        fun add(text: String): Int {
+            var count = 0
+            lines(text).forEach { line ->
+                val link = if (line.startsWith("http://", true) || line.startsWith("https://", true)) Links.parse(line) else null
+                when {
+                    link == null -> unparseable++
+                    // A popular site's bare front page (or its www, m or mobile one, the prefixes HostMask also reads as the site) is never a
+                    // scam page: the Dec 21 list held www.amazon.com, so every mention of Amazon warned (findings #209). Its deeper pages stay,
+                    // as do the front pages of its other subdomains, which may be anyone's (x.weebly.com).
+                    link.urlKey == link.host && link.host in frontPages -> frontPagesLeftOut += link.host
+                    else -> { urls += link.urlKey; count++ }
+                }
+            }
+            return count
+        }
     }
 
     /**

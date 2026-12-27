@@ -113,6 +113,60 @@ class PopularSitesFeedTest {
         assertTrue(onlyPopular.scamEntries < BuildReport.MIN_SCAM_ENTRIES)
     }
 
+    /** The fixture scam lists plus [links], with the top 300 popular sites (amazon.com, docs.google.com, weebly.com) or none. */
+    private fun buildWithLinks(vararg links: String, popular: Boolean = true) = FeedBuilder.build(
+        Instant.now(), fixture("phishing-domains.txt"), fixture("phishing-links.txt") + "\n" + links.joinToString("\n"),
+        extras = Extras(popular = if (popular) FeedBuilder.popularDomains(majestic, 300) else null),
+    )
+
+    private fun ThreatFeed.flags(url: String) = match(Links.parse(url)!!) != null
+
+    /**
+     * PF1 (findings #209): RoboForm named Amazon's page and the Dec 21 feed held the bare front page www.amazon.com as a scam link, so Mom
+     * was warned and Kevin told. A popular site's front page in the links list is left out, written any way, and named in the build log.
+     */
+    @Test fun aPopularSitesFrontPageInTheLinksListIsLeftOutAndNamed() {
+        val (feed, report) = buildWithLinks(
+            "https://www.amazon.com/", "http://amazon.com", "https://WWW.Amazon.com/?ref=nav", "HTTP://WWW.AMAZON.COM:443//?x#y",
+            "https://u@www.amazon.com/", "https://www.amazon.com./", "https://m.facebook.com/", "https://mobile.facebook.com",
+        )
+        listOf("https://www.amazon.com", "www.amazon.com/", "amazon.com", "https://www.amazon.com/?tag=x", "m.facebook.com")
+            .forEach { assertTrue(it, !feed.flags(it)) }
+        assertEquals(listOf("amazon.com", "m.facebook.com", "mobile.facebook.com", "www.amazon.com"), report.popularFrontPagesLeftOut)
+    }
+
+    /**
+     * PF2-PF4: a page deeper on a popular site, a subdomain of one that is not its www, m or mobile (someone's site on weebly.com, or
+     * smile.amazon.com: the build cannot tell whose it is), a look-alike's front page and addresses dressed up as Amazon all stay and warn.
+     */
+    @Test fun deeperPagesSubdomainsAndLookalikesStayOnTheList() {
+        val kept = listOf(
+            "https://docs.google.com/forms/d/e/1FAIpQLSfake/viewform", "https://www.amazon.com/ap/signin-verify",
+            "https://scam-shop.weebly.com/", "https://smile.amazon.com/", "https://arnazon.com/", "https://\u0430mazon.com/",
+            "https://www.amazon.com@evil-shop.example/", "https://www.amazon.com.evil-shop.example/", "https://www.amazon.com/index.html",
+        )
+        val (feed, report) = buildWithLinks(*kept.toTypedArray())
+        kept.forEach { assertTrue(it, feed.flags(it)) }
+        assertEquals(emptyList<String>(), report.popularFrontPagesLeftOut)
+    }
+
+    /** PF9: a look-alike kept off the popular list (findings #157) is not popular, so its front page stays a scam entry. */
+    @Test fun aLookalikeLeftOffThePopularListKeepsItsFrontPageEntry() {
+        val (feed, report) = FeedBuilder.build(
+            Instant.now(), fixture("phishing-domains.txt"), fixture("phishing-links.txt") + "\nhttps://facebook-mypage.ru/",
+            extras = Extras(popular = FeedBuilder.popularDomains(withRows("4,4,facebook-mypage.ru,ru,1,1,facebook-mypage.ru,ru,4,4,1,1"), 100)),
+        )
+        assertTrue(feed.flags("https://facebook-mypage.ru/"))
+        assertEquals(emptyList<String>(), report.popularFrontPagesLeftOut)
+    }
+
+    /** PF5: without the popular list (Majestic failed) nothing is known to be popular, so nothing is left out, as before. */
+    @Test fun withoutThePopularListNoFrontPageIsLeftOut() {
+        val (feed, report) = buildWithLinks("https://www.amazon.com/", popular = false)
+        assertTrue(feed.flags("https://www.amazon.com/"))
+        assertEquals(emptyList<String>(), report.popularFrontPagesLeftOut)
+    }
+
     /** Hostile input: a label shaped like a web address, or a comma-free junk line, never becomes a popular entry. */
     @Test fun aRowThatIsNotAHostNameIsNotCounted() {
         val header = majestic.lineSequence().first()

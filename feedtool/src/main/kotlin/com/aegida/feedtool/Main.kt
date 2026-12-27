@@ -61,6 +61,7 @@ private fun build(options: Map<String, String>) {
     println("hosts=${report.hostEntries} urls=${report.urlEntries} unparseable=${report.unparseable} bytes=${bytes.size}")
     println("dropped shared hosts (${report.droppedSharedHosts.size}): ${report.droppedSharedHosts}")
     println("popular look-alikes left out (${report.popularLookalikesLeftOut.size}): ${report.popularLookalikesLeftOut}")
+    println("popular front pages left out of the links (${report.popularFrontPagesLeftOut.size}): ${report.popularFrontPagesLeftOut}")
     feed.sources.forEach { println("source ${it.name}: ${it.entries}") }
 }
 
