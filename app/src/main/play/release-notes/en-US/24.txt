@@ -1,0 +1,4 @@
+What's new:
+• History is easier to read with large text: the words now use the whole width of the screen
+• Each line in History has a Share button, so you can send what happened to family. Web addresses in it are written so they can't be tapped
+• A message with more than one bad link now gives one warning, not one for each link
